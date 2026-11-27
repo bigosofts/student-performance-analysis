@@ -153,8 +153,11 @@
             <div class="wb-separator"></div>
               <button class="wb-tool-btn" id="wb-tool-snapshot" title="Capture Presentation Screen as Background">📸</button>
               <button class="wb-tool-btn" id="wb-tool-clear-snapshot" title="Clear Snapshot Background" style="display:none; color:#ef4444;">🚫</button>
-              <button class="wb-tool-btn" id="wb-tool-pres-prev" title="Previous Slide" style="display:none;">◀ Slide</button>
-              <button class="wb-tool-btn" id="wb-tool-pres-next" title="Next Slide" style="display:none;">Slide ▶</button>
+              <div id="wb-slide-nav-group" style="display:none; align-items:center; gap:2px; background:rgba(255,255,255,0.08); border-radius:8px; padding:2px 4px;">
+                <button class="wb-tool-btn" id="wb-tool-pres-prev" title="Previous Slide (HTML Presentation)" style="min-width:28px; padding:0 6px;">◀</button>
+                <span style="font-size:0.68rem; color:#94a3b8; white-space:nowrap; user-select:none; padding:0 2px;">Slide</span>
+                <button class="wb-tool-btn" id="wb-tool-pres-next" title="Next Slide (HTML Presentation)" style="min-width:28px; padding:0 6px;">▶</button>
+              </div>
             <div class="wb-separator"></div>
               <div class="wb-paging-controls" style="display:flex; align-items:center; gap: 4px;">
                 <button class="wb-tool-btn" id="wb-tool-prev-board" title="Previous Board">◀</button>
@@ -452,13 +455,11 @@
       // Hide snapshot img — not needed for live HTML presentation
       const snapImg = document.getElementById("wb-snapshot-img");
       if (snapImg) snapImg.style.display = "none";
-      // Show clear button and slide nav buttons
+      // Show clear button and slide nav group
       const clearBtn = document.getElementById("wb-tool-clear-snapshot");
       if (clearBtn && !isPresenter) clearBtn.style.display = "";
-      const prevBtn = document.getElementById("wb-tool-pres-prev");
-      const nextBtn = document.getElementById("wb-tool-pres-next");
-      if (prevBtn) prevBtn.style.display = "";
-      if (nextBtn) nextBtn.style.display = "";
+      const navGroup = document.getElementById("wb-slide-nav-group");
+      if (navGroup) navGroup.style.display = "flex";
       canvas.backgroundColor = "transparent";
       canvas.renderAll();
       if (!isPresenter) showWbToast("🌐 HTML presentation loaded as board background!", "success");
@@ -467,11 +468,9 @@
     function clearHtmlBgIframe(sync) {
       const iframe = document.getElementById("wb-html-bg-iframe");
       if (iframe) { iframe.style.display = "none"; iframe.src = ""; }
-      // Hide slide nav buttons
-      const prevBtn = document.getElementById("wb-tool-pres-prev");
-      const nextBtn = document.getElementById("wb-tool-pres-next");
-      if (prevBtn) prevBtn.style.display = "none";
-      if (nextBtn) nextBtn.style.display = "none";
+      // Hide slide nav group
+      const navGroup = document.getElementById("wb-slide-nav-group");
+      if (navGroup) navGroup.style.display = "none";
       if (sync && socket) socket.emit("wb-html-bg-clear");
     }
     // ─────────────────────────────────────────────────────────────────────────
@@ -2423,11 +2422,33 @@
     document.getElementById("wb-mobile-snapshot-btn")?.addEventListener("click", requestScreenSnapshot);
 
     // HTML Presentation slide navigation from whiteboard
-    document.getElementById("wb-tool-pres-prev")?.addEventListener("click", () => {
-      if (socket) socket.emit("pres-html-nav", { direction: "prev" });
-    });
-    document.getElementById("wb-tool-pres-next")?.addEventListener("click", () => {
-      if (socket) socket.emit("pres-html-nav", { direction: "next" });
+    function wbNavHtmlSlide(direction) {
+      // Fire keyboard event directly into the whiteboard background iframe
+      const bgIframe = document.getElementById("wb-html-bg-iframe");
+      if (bgIframe && bgIframe.style.display !== "none") {
+        try {
+          const key = direction === "next" ? "ArrowRight" : "ArrowLeft";
+          bgIframe.contentDocument?.dispatchEvent(
+            new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true })
+          );
+        } catch (e) { console.warn("[WB] bg iframe nav:", e); }
+      }
+      // Also tell the game presentation page to navigate its own iframe
+      if (socket) socket.emit("pres-html-nav", { direction });
+    }
+    document.getElementById("wb-tool-pres-prev")?.addEventListener("click", () => wbNavHtmlSlide("prev"));
+    document.getElementById("wb-tool-pres-next")?.addEventListener("click", () => wbNavHtmlSlide("next"));
+
+    // When game page navigates slides (via dashboard or keyboard), also navigate the whiteboard bg iframe
+    socket?.on("pres-html-nav", (data) => {
+      const bgIframe = document.getElementById("wb-html-bg-iframe");
+      if (!bgIframe || bgIframe.style.display === "none") return;
+      try {
+        const key = data.direction === "next" ? "ArrowRight" : "ArrowLeft";
+        bgIframe.contentDocument?.dispatchEvent(
+          new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true })
+        );
+      } catch (e) { console.warn("[WB] bg iframe nav (socket):", e); }
     });
 
     document.getElementById("wb-tool-save").onclick = () => {
