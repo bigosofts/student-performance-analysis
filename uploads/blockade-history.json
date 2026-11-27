@@ -71,5 +71,159 @@
     "wallCount": 4,
     "createdAt": "2026-10-12T13:42:08.010Z",
     "completedAt": "2026-10-12T13:44:58.715Z"
+  },
+  {
+    "sessionId": "blk_1795183903828_1tjr65",
+    "code": "8WSZD6",
+    "title": "Blockade 3D খেলা",
+    "mode": "two-player",
+    "phase": "completed",
+    "players": [
+      {
+        "id": 1,
+        "name": "Red",
+        "color": "#ef4444",
+        "rank": 2,
+        "credits": 7,
+        "wallsRemaining": 3,
+        "studentName": null
+      },
+      {
+        "id": 2,
+        "name": "Blue",
+        "color": "#3b82f6",
+        "rank": 1,
+        "credits": 7,
+        "wallsRemaining": 0,
+        "studentName": null
+      }
+    ],
+    "rankings": [
+      {
+        "playerId": 2,
+        "rank": 1,
+        "name": "Blue"
+      },
+      {
+        "playerId": 1,
+        "rank": 2,
+        "name": "Red"
+      }
+    ],
+    "questionHistory": [
+      {
+        "questionId": "bq_1795183950488",
+        "targetPlayerId": 1,
+        "question": "নতুন নতুন প্রযুক্তি সম্পর্কে খোজ খবর রাখেন কে?",
+        "submittedAnswer": "A",
+        "correctAnswer": "A",
+        "result": "correct",
+        "creditsAwarded": 10,
+        "timestamp": "2026-11-20T14:12:36.511Z"
+      },
+      {
+        "questionId": "bq_1795184011240",
+        "targetPlayerId": 2,
+        "question": "নিচের কোনটি উদ্যান ফসল?",
+        "submittedAnswer": "D",
+        "correctAnswer": "D",
+        "result": "correct",
+        "creditsAwarded": 10,
+        "timestamp": "2026-11-20T14:13:40.511Z"
+      },
+      {
+        "questionId": "bq_1795184157614",
+        "targetPlayerId": 1,
+        "question": "বাংলাদেশ কৃষি বিশ্ববিদ্যালয় কত সালে প্রতিষ্ঠিত হয় ?",
+        "submittedAnswer": "B",
+        "correctAnswer": "B",
+        "result": "correct",
+        "creditsAwarded": 10,
+        "timestamp": "2026-11-20T14:16:01.279Z"
+      },
+      {
+        "questionId": "bq_1795184168958",
+        "targetPlayerId": 2,
+        "question": "কৃষিতথ্য সার্ভিসের সদর দপ্তর কোথায় অবস্থিত?",
+        "submittedAnswer": "D",
+        "correctAnswer": "D",
+        "result": "correct",
+        "creditsAwarded": 10,
+        "timestamp": "2026-11-20T14:16:13.694Z"
+      },
+      {
+        "questionId": "bq_1795184250575",
+        "targetPlayerId": 1,
+        "question": "কোন প্রতিষ্ঠান কৃষকদের সার, বীজ কীটনাশক ও কৃষি যন্ত্রপাতি সরবরাহ করে?",
+        "submittedAnswer": "A",
+        "correctAnswer": "D",
+        "result": "incorrect",
+        "creditsAwarded": 0,
+        "timestamp": "2026-11-20T14:17:35.167Z"
+      },
+      {
+        "questionId": "bq_1795184263847",
+        "targetPlayerId": 1,
+        "question": "নিচের কোনটি সবুজ সার জাতীয় ফসল?",
+        "submittedAnswer": "C",
+        "correctAnswer": "C",
+        "result": "correct",
+        "creditsAwarded": 10,
+        "timestamp": "2026-11-20T14:17:47.440Z"
+      },
+      {
+        "questionId": "bq_1795184298208",
+        "targetPlayerId": 2,
+        "question": "কৃষিতথ্য সার্ভিসের সদর দপ্তর কোথায় অবস্থিত?",
+        "submittedAnswer": "D",
+        "correctAnswer": "D",
+        "result": "correct",
+        "creditsAwarded": 10,
+        "timestamp": "2026-11-20T14:18:20.832Z"
+      },
+      {
+        "questionId": "bq_1795184359702",
+        "targetPlayerId": 1,
+        "question": "পাটকে মাঠ ফসল বলার কারণ—",
+        "submittedAnswer": "C",
+        "correctAnswer": "C",
+        "result": "correct",
+        "creditsAwarded": 10,
+        "timestamp": "2026-11-20T14:19:28.687Z"
+      },
+      {
+        "questionId": "bq_1795184375982",
+        "targetPlayerId": 2,
+        "question": "উঠোন বৈঠকের উদ্দেশ্য-",
+        "submittedAnswer": "B",
+        "correctAnswer": "B",
+        "result": "correct",
+        "creditsAwarded": 10,
+        "timestamp": "2026-11-20T14:19:42.551Z"
+      },
+      {
+        "questionId": "bq_1795184440239",
+        "targetPlayerId": 1,
+        "question": "নিচের কোনটি দানাজাতীয় ফসল?",
+        "submittedAnswer": "B",
+        "correctAnswer": "B",
+        "result": "correct",
+        "creditsAwarded": 10,
+        "timestamp": "2026-11-20T14:20:47.271Z"
+      },
+      {
+        "questionId": "bq_1795184509008",
+        "targetPlayerId": 2,
+        "question": "BARI কোথায় অবস্থিত?",
+        "submittedAnswer": "B",
+        "correctAnswer": "B",
+        "result": "correct",
+        "creditsAwarded": 10,
+        "timestamp": "2026-11-20T14:21:50.951Z"
+      }
+    ],
+    "wallCount": 17,
+    "createdAt": "2026-11-20T14:11:43.828Z",
+    "completedAt": "2026-11-20T14:22:13.061Z"
   }
 ]

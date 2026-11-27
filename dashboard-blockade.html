@@ -309,6 +309,10 @@
       <div id="blkWallsRemaining" style="text-align:center;font-size:0.72rem;color:var(--blk-dim);margin-bottom:4px">
       </div>
     </div>
+    <div id="blkUndoSection" style="display:none;margin-bottom:16px">
+      <button id="blkUndoButton" class="blk-btn blk-btn-danger blk-btn-block blk-btn-sm"
+        onclick="undoLastAction()">↶ UNDO LAST MOVE / WALL</button>
+    </div>
 
     <!-- Q-Bank Import Section (admin only) -->
     <div class="blk-dash-section" id="blkQBankSection" style="display:none">
@@ -408,6 +412,7 @@
       window.markAnswer = markAnswer;
       window.submitStudentAnswer = submitStudentAnswer;
       window.cancelSession = cancelSession;
+      window.undoLastAction = undoLastAction;
       window.miniCellClick = miniCellClick;
       window.handleCreateSession = handleCreateSession;
       window.handleSessionSelect = handleSessionSelect;
@@ -454,6 +459,7 @@
             try { localStorage.setItem("blockade-last-code", code); } catch (e) { }
             $("blkJoinScreen").style.display = "none";
             $("blkController").style.display = "block";
+            engine.clearCurrentBlockadeSession();
             renderController();
             refreshSessionDropdown();
             initWallDragDrop();
@@ -514,10 +520,17 @@
 
         $("blkSetupSection").style.display = (isAdmin && gameState.phase === "waiting") ? "block" : "none";
         $("blkSessionSection").style.display = isAdmin ? "block" : "none";
+        if ($("blkModeSelect") && gameState.mode) {
+          document.querySelectorAll("#blkModeSelect .blk-mode-option").forEach((el) => {
+            el.classList.toggle("selected", el.dataset.mode === gameState.mode);
+          });
+        }
         $("blkControlsSection").style.display = (gameState.phase === "active") ? "block" : "none";
         $("blkQBankSection").style.display = isAdmin ? "block" : "none";
         $("blkStudentQuestionSection").style.display = !isAdmin ? "block" : "none";
         $("blkAdminFooter").style.display = isAdmin ? "block" : "none";
+        $("blkUndoSection").style.display =
+          isAdmin && gameState.canUndo ? "block" : "none";
 
         // Players list
         const players = Object.values(gameState.players);
@@ -587,7 +600,7 @@
         board.innerHTML = "";
         const BS = engine.BOARD_SIZE;
         const isAdmin = joinRole === "teacher";
-        const controlPid = isAdmin ? gameState.currentPlayerId : myPlayerId;
+        const controlPid = isAdmin ? (parseInt(gameState.currentPlayerId) || gameState.currentPlayerId) : myPlayerId;
 
         for (let r = 0; r < BS; r++) {
           for (let c = 0; c < BS; c++) {
@@ -704,7 +717,7 @@
         if (dragOrientation) return; // Don't move while dragging
         if (!gameState || gameState.phase !== "active") return;
         const isAdmin = joinRole === "teacher";
-        const controlPid = isAdmin ? gameState.currentPlayerId : myPlayerId;
+        const controlPid = isAdmin ? (parseInt(gameState.currentPlayerId) || gameState.currentPlayerId) : myPlayerId;
         if (!controlPid) return;
 
         if (!isAdmin && gameState.currentPlayerId !== myPlayerId) {
@@ -986,6 +999,13 @@
         }
       }
 
+      function undoLastAction() {
+        socket.emit("blockade:undo", {}, (res) => {
+          if (res.success) showToast("Last move or wall placement undone", "success");
+          else showToast(res.error || "Failed to undo", "error");
+        });
+      }
+
       // ─── Session Management ──────────────────────────────
       function refreshSessionDropdown() {
         const dropdown = $("blkSessionDropdown");
@@ -1001,10 +1021,12 @@
         sorted.forEach((name) => {
           const opt = document.createElement("option");
           opt.value = name;
-          const date = sessions[name].savedAt
-            ? new Date(sessions[name].savedAt).toLocaleString()
+          const s = sessions[name];
+          const modeLabel = (s.mode === "four-player" || (s.players && Object.keys(s.players).length > 2)) ? "4P" : "2P";
+          const date = s.savedAt
+            ? new Date(s.savedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
             : "";
-          opt.textContent = `${name} (${date})`;
+          opt.textContent = `${name} [${modeLabel}]${date ? " (" + date + ")" : ""}`;
           if (name === currentName) opt.selected = true;
           dropdown.appendChild(opt);
         });
@@ -1063,8 +1085,13 @@
           }
           socket.emit("blockade:restore-session", { session }, (res) => {
             if (res && res.success) {
+              if (res.state) {
+                gameState = res.state;
+              }
               showToast(`🔄 Session "${name}" loaded!`, "success");
+              renderController();
               refreshSessionDropdown();
+              updateSessionBadge();
             } else {
               showToast(res?.error || "Error restoring session on server", "error");
             }

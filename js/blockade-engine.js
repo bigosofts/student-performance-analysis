@@ -262,7 +262,7 @@
     // Get positions of all other active players
     const occupiedCells = new Set();
     for (const [pid, p] of Object.entries(state.players)) {
-      if (parseInt(pid) !== playerId && p.active) {
+      if (parseInt(pid) !== parseInt(playerId) && p.active) {
         occupiedCells.add(p.position.row * BOARD_SIZE + p.position.col);
       }
     }
@@ -575,9 +575,11 @@
 
   function buildBlockadeSessionSnapshot(state) {
     if (!state) return null;
+    const pCount = state.players ? Object.keys(state.players).length : 2;
+    const mode = state.mode || (pCount > 2 ? "four-player" : "two-player");
     return {
       title: state.title || "Blockade 3D Match",
-      mode: state.mode || "two-player",
+      mode: mode,
       phase: state.phase || "active",
       currentPlayerId: state.currentPlayerId || 1,
       players: JSON.parse(JSON.stringify(state.players || {})),
@@ -652,6 +654,15 @@
     return blockadeCurrentSessionName;
   }
 
+  function clearCurrentBlockadeSession() {
+    blockadeCurrentSessionName = null;
+    if (typeof localStorage !== "undefined") {
+      try {
+        localStorage.removeItem(BLOCKADE_CURRENT_SESSION_KEY);
+      } catch (e) {}
+    }
+  }
+
   function autoSaveBlockade(state) {
     if (!state || typeof localStorage === "undefined") return;
     try {
@@ -711,6 +722,7 @@
   exports.loadBlockadeSession = loadBlockadeSession;
   exports.deleteBlockadeSession = deleteBlockadeSession;
   exports.getBlockadeCurrentSessionName = getBlockadeCurrentSessionName;
+  exports.clearCurrentBlockadeSession = clearCurrentBlockadeSession;
   exports.autoSaveBlockade = autoSaveBlockade;
   exports.getBlockadeSavedGame = getBlockadeSavedGame;
 })(typeof module !== "undefined" ? module.exports : (window.BlockadeEngine = {}));

@@ -14,6 +14,7 @@ module.exports = function (io, uploadsDir) {
   const sessions = new Map(); // sessionId → state
   const codeToSession = new Map(); // code → sessionId
   const socketToSession = new Map(); // socketId → { sessionId, role }
+  const undoSnapshots = new Map(); // sessionId → state before the last move or wall
 
   const BLOCKADE_HISTORY_FILE = path.join(uploadsDir, "blockade-history.json");
 
@@ -102,6 +103,7 @@ module.exports = function (io, uploadsDir) {
     if (safeState.currentQuestion) {
       delete safeState.currentQuestion.correctAnswer;
     }
+    safeState.canUndo = undoSnapshots.has(sessionId);
     io.to(roomName(sessionId)).emit("blockade:state", safeState);
   }
 
@@ -109,9 +111,11 @@ module.exports = function (io, uploadsDir) {
     const state = sessions.get(sessionId);
     if (!state) return;
     // Teacher gets full state including correct answer
+    const teacherState = JSON.parse(JSON.stringify(state));
+    teacherState.canUndo = undoSnapshots.has(sessionId);
     io.to(roomName(sessionId) + "_teacher").emit(
       "blockade:teacher-state",
-      state
+      teacherState
     );
   }
 
@@ -168,7 +172,7 @@ module.exports = function (io, uploadsDir) {
       );
 
       if (typeof callback === "function") {
-        callback({ success: true, sessionId, code, state });
+        callback({ success: true, sessionId, code, state: { ...state, canUndo: false } });
       }
     });
 
@@ -222,6 +226,7 @@ module.exports = function (io, uploadsDir) {
         if (role !== "teacher" && safeState.currentQuestion) {
           delete safeState.currentQuestion.correctAnswer;
         }
+        safeState.canUndo = undoSnapshots.has(sessionId);
         callback({ success: true, sessionId, state: safeState });
       }
     });
@@ -254,6 +259,7 @@ module.exports = function (io, uploadsDir) {
       const newState = engine.createInitialState(state.sessionId, state.code, mode);
       newState.title = state.title;
       sessions.set(info.sessionId, newState);
+      undoSnapshots.delete(info.sessionId);
       broadcastState(info.sessionId);
       broadcastStateToTeacher(info.sessionId);
       callback && callback({ success: true });
@@ -322,6 +328,7 @@ module.exports = function (io, uploadsDir) {
         return callback && callback({ success: false, error: result.error });
       }
 
+      undoSnapshots.set(info.sessionId, JSON.parse(JSON.stringify(state)));
       sessions.set(info.sessionId, result.state);
       broadcastState(info.sessionId);
       broadcastStateToTeacher(info.sessionId);
@@ -371,7 +378,42 @@ module.exports = function (io, uploadsDir) {
         return callback && callback({ success: false, error: result.error });
       }
 
+      undoSnapshots.set(info.sessionId, JSON.parse(JSON.stringify(state)));
       sessions.set(info.sessionId, result.state);
+      broadcastState(info.sessionId);
+      broadcastStateToTeacher(info.sessionId);
+      callback && callback({ success: true });
+    });
+
+    // ── Undo Last Move or Wall ──────────────────────────────
+    socket.on("blockade:undo", (data, callback) => {
+      const info = socketToSession.get(socket.id);
+      if (!info)
+        return callback && callback({ success: false, error: "Not in a session" });
+      if (info.role !== "teacher")
+        return callback && callback({ success: false, error: "Only the teacher can undo a move" });
+
+      const currentState = sessions.get(info.sessionId);
+      const previousState = undoSnapshots.get(info.sessionId);
+      if (!currentState || !previousState)
+        return callback && callback({ success: false, error: "There is no move to undo" });
+
+      for (const [playerId, player] of Object.entries(previousState.players)) {
+        const currentPlayer = currentState.players[playerId];
+        if (currentPlayer) {
+          player.controller = currentPlayer.controller;
+          player.studentName = currentPlayer.studentName;
+        }
+      }
+
+      previousState.updatedAt = new Date().toISOString();
+      sessions.set(info.sessionId, previousState);
+      undoSnapshots.delete(info.sessionId);
+
+      if (currentState.phase === "completed" && previousState.phase !== "completed") {
+        saveHistory(loadHistory().filter((entry) => entry.sessionId !== info.sessionId));
+      }
+
       broadcastState(info.sessionId);
       broadcastStateToTeacher(info.sessionId);
       callback && callback({ success: true });
@@ -537,6 +579,7 @@ module.exports = function (io, uploadsDir) {
 
       state.phase = "cancelled";
       state.updatedAt = new Date().toISOString();
+      undoSnapshots.delete(info.sessionId);
       saveSessionToHistory(state);
       broadcastState(info.sessionId);
       broadcastStateToTeacher(info.sessionId);
@@ -558,23 +601,51 @@ module.exports = function (io, uploadsDir) {
         return callback && callback({ success: false, error: "No session data provided" });
 
       if (snap.title) state.title = snap.title;
-      if (snap.mode) state.mode = snap.mode;
+      const snapPlayerCount = snap.players ? Object.keys(snap.players).length : 2;
+      state.mode = snap.mode || (snapPlayerCount > 2 ? "four-player" : "two-player");
       state.phase = snap.phase || "active";
-      state.currentPlayerId = snap.currentPlayerId || 1;
+      state.currentPlayerId = snap.currentPlayerId ? parseInt(snap.currentPlayerId) : 1;
+
       if (snap.players) {
         state.players = JSON.parse(JSON.stringify(snap.players));
+      } else {
+        state.players = {};
       }
+
+      if (state.mode === "four-player") {
+        const initial4 = engine.createInitialState(state.sessionId, state.code, "four-player");
+        for (let i = 1; i <= 4; i++) {
+          if (!state.players[i]) {
+            state.players[i] = initial4.players[i];
+          } else {
+            state.players[i].goalCells = engine.getGoalCells(i, "four-player");
+          }
+        }
+      } else {
+        const initial2 = engine.createInitialState(state.sessionId, state.code, "two-player");
+        for (let i = 1; i <= 2; i++) {
+          if (!state.players[i]) {
+            state.players[i] = initial2.players[i];
+          } else {
+            state.players[i].goalCells = engine.getGoalCells(i, "two-player");
+          }
+        }
+        delete state.players[3];
+        delete state.players[4];
+      }
+
       state.walls = JSON.parse(JSON.stringify(snap.walls || []));
       state.rankings = JSON.parse(JSON.stringify(snap.rankings || []));
       state.questionHistory = JSON.parse(JSON.stringify(snap.questionHistory || []));
       state.currentQuestion = null;
       state.updatedAt = new Date().toISOString();
+      undoSnapshots.delete(info.sessionId);
 
       broadcastState(info.sessionId);
       broadcastStateToTeacher(info.sessionId);
 
       console.log(`[Blockade] Session ${info.sessionId} successfully restored to state '${state.title}'`);
-      callback && callback({ success: true, state });
+      callback && callback({ success: true, state: { ...state, canUndo: false } });
     });
 
     // ── Assign Player ───────────────────────────────────────
@@ -614,6 +685,7 @@ module.exports = function (io, uploadsDir) {
       if (safeState.currentQuestion) {
         delete safeState.currentQuestion.correctAnswer;
       }
+      safeState.canUndo = undoSnapshots.has(sessionId);
       callback && callback({ success: true, state: safeState });
     });
 
