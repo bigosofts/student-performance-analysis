@@ -153,6 +153,8 @@
             <div class="wb-separator"></div>
               <button class="wb-tool-btn" id="wb-tool-snapshot" title="Capture Presentation Screen as Background">📸</button>
               <button class="wb-tool-btn" id="wb-tool-clear-snapshot" title="Clear Snapshot Background" style="display:none; color:#ef4444;">🚫</button>
+              <button class="wb-tool-btn" id="wb-tool-pres-prev" title="Previous Slide" style="display:none;">◀ Slide</button>
+              <button class="wb-tool-btn" id="wb-tool-pres-next" title="Next Slide" style="display:none;">Slide ▶</button>
             <div class="wb-separator"></div>
               <div class="wb-paging-controls" style="display:flex; align-items:center; gap: 4px;">
                 <button class="wb-tool-btn" id="wb-tool-prev-board" title="Previous Board">◀</button>
@@ -450,9 +452,13 @@
       // Hide snapshot img — not needed for live HTML presentation
       const snapImg = document.getElementById("wb-snapshot-img");
       if (snapImg) snapImg.style.display = "none";
-      // Show clear button
+      // Show clear button and slide nav buttons
       const clearBtn = document.getElementById("wb-tool-clear-snapshot");
       if (clearBtn && !isPresenter) clearBtn.style.display = "";
+      const prevBtn = document.getElementById("wb-tool-pres-prev");
+      const nextBtn = document.getElementById("wb-tool-pres-next");
+      if (prevBtn) prevBtn.style.display = "";
+      if (nextBtn) nextBtn.style.display = "";
       canvas.backgroundColor = "transparent";
       canvas.renderAll();
       if (!isPresenter) showWbToast("🌐 HTML presentation loaded as board background!", "success");
@@ -461,6 +467,11 @@
     function clearHtmlBgIframe(sync) {
       const iframe = document.getElementById("wb-html-bg-iframe");
       if (iframe) { iframe.style.display = "none"; iframe.src = ""; }
+      // Hide slide nav buttons
+      const prevBtn = document.getElementById("wb-tool-pres-prev");
+      const nextBtn = document.getElementById("wb-tool-pres-next");
+      if (prevBtn) prevBtn.style.display = "none";
+      if (nextBtn) nextBtn.style.display = "none";
       if (sync && socket) socket.emit("wb-html-bg-clear");
     }
     // ─────────────────────────────────────────────────────────────────────────
@@ -2411,6 +2422,14 @@
     document.getElementById("wb-tool-clear-snapshot").onclick = () => clearSnapshotBackground(true);
     document.getElementById("wb-mobile-snapshot-btn")?.addEventListener("click", requestScreenSnapshot);
 
+    // HTML Presentation slide navigation from whiteboard
+    document.getElementById("wb-tool-pres-prev")?.addEventListener("click", () => {
+      if (socket) socket.emit("pres-html-nav", { direction: "prev" });
+    });
+    document.getElementById("wb-tool-pres-next")?.addEventListener("click", () => {
+      if (socket) socket.emit("pres-html-nav", { direction: "next" });
+    });
+
     document.getElementById("wb-tool-save").onclick = () => {
       const snapshotImg = document.getElementById("wb-snapshot-img");
       if (snapshotImg && snapshotImg.style.display !== "none" && snapshotImg.src) {
@@ -2564,6 +2583,13 @@
       });
       socket?.on("wb-clear-snapshot", () => {
         clearSnapshotBackground(false);
+      });
+      // Receive live HTML presentation iframe background from presenter
+      socket?.on("wb-html-bg", (data) => {
+        if (data && data.url) applyHtmlBgIframe(data.url);
+      });
+      socket?.on("wb-html-bg-clear", () => {
+        clearHtmlBgIframe(false);
       });
       socket?.on("wb-worker-sync-request", () => {
         socket.emit(overlay.classList.contains("active") ? "wb-open" : "wb-close");
