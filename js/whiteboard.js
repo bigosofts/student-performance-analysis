@@ -106,7 +106,8 @@
           <div id="wb-canvas-scroll">
             <div id="wb-scroll-spacer">
               <div id="wb-canvas-stack">
-                <img id="wb-snapshot-img" alt="" style="position:absolute; top:0; left:0; width:1920px; height:1080px; z-index:0; pointer-events:none; display:none; object-fit:contain; background:#000;" />
+                <iframe id="wb-html-bg-iframe" style="position:absolute; top:0; left:0; width:1920px; height:1080px; z-index:0; pointer-events:none; display:none; border:none;" sandbox="allow-scripts allow-same-origin allow-forms" src=""></iframe>
+                <img id="wb-snapshot-img" alt="" style="position:absolute; top:0; left:0; width:1920px; height:1080px; z-index:1; pointer-events:none; display:none; object-fit:contain; background:#000;" />
                 <canvas id="wb-canvas"></canvas>
                 <canvas id="wb-scratch-canvas" aria-hidden="true"></canvas>
                 <div id="wb-align-grid" aria-hidden="true"></div>
@@ -416,6 +417,8 @@
         snapshotImg.style.display = "none";
         snapshotImg.src = "";
       }
+      // Also clear the live HTML iframe background
+      clearHtmlBgIframe(false);
       const clearBtn = document.getElementById("wb-tool-clear-snapshot");
       if (clearBtn) clearBtn.style.display = "none";
       const btn = document.getElementById("wb-tool-snapshot");
@@ -438,11 +441,47 @@
       }
     }
 
+    // ── HTML Presentation Live Iframe Background ─────────────────────────────
+    function applyHtmlBgIframe(url) {
+      const iframe = document.getElementById("wb-html-bg-iframe");
+      if (!iframe) return;
+      iframe.src = url;
+      iframe.style.display = "block";
+      // Hide snapshot img — not needed for live HTML presentation
+      const snapImg = document.getElementById("wb-snapshot-img");
+      if (snapImg) snapImg.style.display = "none";
+      // Show clear button
+      const clearBtn = document.getElementById("wb-tool-clear-snapshot");
+      if (clearBtn && !isPresenter) clearBtn.style.display = "";
+      canvas.backgroundColor = "transparent";
+      canvas.renderAll();
+      if (!isPresenter) showWbToast("🌐 HTML presentation loaded as board background!", "success");
+    }
+
+    function clearHtmlBgIframe(sync) {
+      const iframe = document.getElementById("wb-html-bg-iframe");
+      if (iframe) { iframe.style.display = "none"; iframe.src = ""; }
+      if (sync && socket) socket.emit("wb-html-bg-clear");
+    }
+    // ─────────────────────────────────────────────────────────────────────────
+
     function requestScreenSnapshot() {
       if (!socket) {
         showWbToast("⚠️ Socket not connected", "error");
         return;
       }
+
+      // If presenter page exposes the active HTML presentation URL, use live iframe approach
+      if (typeof window.getActivePresentationUrl === "function") {
+        const url = window.getActivePresentationUrl();
+        if (url) {
+          applyHtmlBgIframe(url);
+          socket.emit("wb-html-bg", { url });
+          showWbToast("🌐 Live HTML presentation set as board background!", "success");
+          return;
+        }
+      }
+
       const btn = document.getElementById("wb-tool-snapshot");
       const mobileBtn = document.getElementById("wb-mobile-snapshot-btn");
       if (btn) {
@@ -2207,417 +2246,417 @@
     }
 
     document.getElementById("wb-color").onchange = (e) => {
-        canvas.freeDrawingBrush.color = hexToRgba(
-          e.target.value,
-          getInkOpacity(),
+      canvas.freeDrawingBrush.color = hexToRgba(
+        e.target.value,
+        getInkOpacity(),
+      );
+    };
+    document.getElementById("wb-size").oninput = (e) => {
+      const val = parseInt(e.target.value, 10) || 5;
+      if (canvas.freeDrawingBrush) canvas.freeDrawingBrush.width = val;
+      const active = canvas.getActiveObject();
+      if (active && !active.wbBackground && (active.type === "path" || active.strokeWidth !== undefined)) {
+        active.set({ strokeWidth: val });
+        canvas.requestRenderAll();
+        syncModifiedObject(active);
+        recordUndoState();
+      }
+    };
+    document.getElementById("wb-stroke-width").oninput = (e) => {
+      const val = parseInt(e.target.value, 10) || 4;
+      const active = canvas.getActiveObject();
+      if (active && !active.wbBackground && active.strokeWidth !== undefined) {
+        active.set({ strokeWidth: val });
+        canvas.requestRenderAll();
+        syncModifiedObject(active);
+        recordUndoState();
+      }
+    };
+    document.getElementById("wb-ink-depth").oninput = () => {
+      const opacity = getInkOpacity();
+      if (canvas.freeDrawingBrush) {
+        canvas.freeDrawingBrush.color = hexToRgba(getColor(), opacity);
+      }
+      const active = canvas.getActiveObject();
+      if (active && !active.wbBackground) {
+        active.set({ opacity });
+        canvas.requestRenderAll();
+        syncModifiedObject(active);
+        recordUndoState();
+      }
+    };
+    function updateBoardBackground(sync = true) {
+      const alpha = document.getElementById("wb-bg-alpha").value;
+      const rgb = isDarkBoard ? "20,20,20" : "255,255,255";
+      const rgbaStr = `rgba(${rgb},${alpha})`;
+      bg.style.background = rgbaStr;
+      canvas.backgroundColor = rgbaStr;
+      canvas.renderAll();
+      if (sync && socket) socket.emit("wb-bg", { alpha, dark: isDarkBoard });
+    }
+
+    document.getElementById("wb-bg-alpha").oninput = (e) => {
+      updateBoardBackground();
+    };
+
+    document.getElementById("wb-tool-theme").onclick = () => {
+      isDarkBoard = !isDarkBoard;
+      updateBoardBackground();
+
+      const colorInput = document.getElementById("wb-color");
+      if (isDarkBoard && colorInput.value === "#000000") {
+        colorInput.value = "#ffffff";
+        canvas.freeDrawingBrush.color = hexToRgba("#ffffff", getInkOpacity());
+      } else if (!isDarkBoard && colorInput.value === "#ffffff") {
+        colorInput.value = "#000000";
+        canvas.freeDrawingBrush.color = hexToRgba("#000000", getInkOpacity());
+      }
+    };
+
+    document.querySelectorAll(".wb-qc-btn").forEach((btn) => {
+      btn.onclick = () => {
+        const c = btn.dataset.color;
+        const colorInput = document.getElementById("wb-color");
+        colorInput.value = c;
+        canvas.freeDrawingBrush.color = hexToRgba(c, getInkOpacity());
+      };
+    });
+
+    document.getElementById("wb-tool-shapes").onclick = () =>
+      togglePanel("wb-panel-shapes");
+    document.getElementById("wb-tool-bullets").onclick = () =>
+      togglePanel("wb-panel-bullets");
+    document.getElementById("wb-tool-emoji").onclick = () =>
+      togglePanel("wb-panel-emoji");
+    document.getElementById("wb-tool-image").onclick = () => {
+      togglePanel("wb-panel-gallery");
+      if (!galleryCache) loadGalleryImages();
+    };
+
+    document.getElementById("wb-tool-table").onclick = () =>
+      togglePanel("wb-panel-table");
+    document.getElementById("wb-btn-insert-table").onclick = () => {
+      const rows = Math.max(
+        1,
+        parseInt(document.getElementById("wb-table-rows").value, 10) || 3,
+      );
+      const cols = Math.max(
+        1,
+        parseInt(document.getElementById("wb-table-cols").value, 10) || 3,
+      );
+
+      const cellW = 160;
+      const cellH = 100;
+      const totalW = cols * cellW;
+      const totalH = rows * cellH;
+
+      const lines = [];
+      const strokeW = getStrokeWidth();
+      const color = hexToRgba(getColor(), getInkOpacity());
+
+      // Horizontal lines
+      for (let i = 0; i <= rows; i++) {
+        const y = i * cellH;
+        lines.push(
+          new fabric.Line([0, y, totalW, y], {
+            stroke: color,
+            strokeWidth: strokeW,
+            strokeUniform: true,
+          }),
         );
-      };
-      document.getElementById("wb-size").oninput = (e) => {
-        const val = parseInt(e.target.value, 10) || 5;
-        if (canvas.freeDrawingBrush) canvas.freeDrawingBrush.width = val;
-        const active = canvas.getActiveObject();
-        if (active && !active.wbBackground && (active.type === "path" || active.strokeWidth !== undefined)) {
-          active.set({ strokeWidth: val });
-          canvas.requestRenderAll();
-          syncModifiedObject(active);
-          recordUndoState();
-        }
-      };
-      document.getElementById("wb-stroke-width").oninput = (e) => {
-        const val = parseInt(e.target.value, 10) || 4;
-        const active = canvas.getActiveObject();
-        if (active && !active.wbBackground && active.strokeWidth !== undefined) {
-          active.set({ strokeWidth: val });
-          canvas.requestRenderAll();
-          syncModifiedObject(active);
-          recordUndoState();
-        }
-      };
-      document.getElementById("wb-ink-depth").oninput = () => {
-        const opacity = getInkOpacity();
-        if (canvas.freeDrawingBrush) {
-          canvas.freeDrawingBrush.color = hexToRgba(getColor(), opacity);
-        }
-        const active = canvas.getActiveObject();
-        if (active && !active.wbBackground) {
-          active.set({ opacity });
-          canvas.requestRenderAll();
-          syncModifiedObject(active);
-          recordUndoState();
-        }
-      };
-      function updateBoardBackground(sync = true) {
-        const alpha = document.getElementById("wb-bg-alpha").value;
-        const rgb = isDarkBoard ? "20,20,20" : "255,255,255";
-        const rgbaStr = `rgba(${rgb},${alpha})`;
-        bg.style.background = rgbaStr;
-        canvas.backgroundColor = rgbaStr;
-        canvas.renderAll();
-        if (sync && socket) socket.emit("wb-bg", { alpha, dark: isDarkBoard });
       }
 
-      document.getElementById("wb-bg-alpha").oninput = (e) => {
-        updateBoardBackground();
-      };
+      // Vertical lines
+      for (let j = 0; j <= cols; j++) {
+        const x = j * cellW;
+        lines.push(
+          new fabric.Line([x, 0, x, totalH], {
+            stroke: color,
+            strokeWidth: strokeW,
+            strokeUniform: true,
+          }),
+        );
+      }
 
-      document.getElementById("wb-tool-theme").onclick = () => {
-        isDarkBoard = !isDarkBoard;
-        updateBoardBackground();
-
-        const colorInput = document.getElementById("wb-color");
-        if (isDarkBoard && colorInput.value === "#000000") {
-          colorInput.value = "#ffffff";
-          canvas.freeDrawingBrush.color = hexToRgba("#ffffff", getInkOpacity());
-        } else if (!isDarkBoard && colorInput.value === "#ffffff") {
-          colorInput.value = "#000000";
-          canvas.freeDrawingBrush.color = hexToRgba("#000000", getInkOpacity());
-        }
-      };
-
-      document.querySelectorAll(".wb-qc-btn").forEach((btn) => {
-        btn.onclick = () => {
-          const c = btn.dataset.color;
-          const colorInput = document.getElementById("wb-color");
-          colorInput.value = c;
-          canvas.freeDrawingBrush.color = hexToRgba(c, getInkOpacity());
-        };
+      const tableGroup = new fabric.Group(lines, {
+        ...centerPos(totalW, totalH),
+        id: newId(),
       });
 
-      document.getElementById("wb-tool-shapes").onclick = () =>
-        togglePanel("wb-panel-shapes");
-      document.getElementById("wb-tool-bullets").onclick = () =>
-        togglePanel("wb-panel-bullets");
-      document.getElementById("wb-tool-emoji").onclick = () =>
-        togglePanel("wb-panel-emoji");
-      document.getElementById("wb-tool-image").onclick = () => {
-        togglePanel("wb-panel-gallery");
-        if (!galleryCache) loadGalleryImages();
+      canvas.add(tableGroup);
+      closeAllPanels();
+      setActiveTool("select");
+      syncAdd(tableGroup);
+      recordUndoState();
+    };
+
+    document.getElementById("wb-tool-grid").onclick = () => toggleGrid(true);
+    document.getElementById("wb-grid-opacity").oninput = (e) =>
+      setGridOpacity(e.target.value, true);
+
+    document.getElementById("wb-tool-clear").onclick = () => {
+      if (confirm("Clear entire board?")) {
+        recordUndoStateSync();
+        canvas
+          .getObjects()
+          .slice()
+          .forEach((o) => canvas.remove(o));
+        canvas.renderAll();
+        recordUndoStateSync();
+        if (socket) socket.emit("wb-clear");
+      }
+    };
+
+    document.getElementById("wb-tool-snapshot").onclick = requestScreenSnapshot;
+    document.getElementById("wb-tool-clear-snapshot").onclick = () => clearSnapshotBackground(true);
+    document.getElementById("wb-mobile-snapshot-btn")?.addEventListener("click", requestScreenSnapshot);
+
+    document.getElementById("wb-tool-save").onclick = () => {
+      const snapshotImg = document.getElementById("wb-snapshot-img");
+      if (snapshotImg && snapshotImg.style.display !== "none" && snapshotImg.src) {
+        const exportCanvas = document.createElement("canvas");
+        exportCanvas.width = CANVAS_WIDTH;
+        exportCanvas.height = CANVAS_HEIGHT;
+        const eCtx = exportCanvas.getContext("2d");
+        eCtx.fillStyle = "#000000";
+        eCtx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+        eCtx.drawImage(snapshotImg, 0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+        eCtx.drawImage(canvas.lowerCanvasEl, 0, 0);
+        const a = document.createElement("a");
+        a.href = exportCanvas.toDataURL("image/png");
+        a.download = "whiteboard_annotation.png";
+        a.click();
+      } else {
+        const a = document.createElement("a");
+        a.href = canvas.toDataURL({ format: "png" });
+        a.download = "whiteboard.png";
+        a.click();
+      }
+    };
+
+    document.getElementById("wb-tool-prev-board").onclick = () =>
+      loadBoard(currentBoardIndex - 1);
+    document.getElementById("wb-tool-next-board").onclick = () =>
+      loadBoard(currentBoardIndex + 1);
+    document.getElementById("wb-tool-new-board").onclick = newBoard;
+
+    document.getElementById("wb-tool-close").onclick = closeWhiteboard;
+
+    const mobileToggle = document.getElementById("wb-mobile-tools-toggle");
+    const mobileMinimize = document.getElementById("wb-mobile-minimize-btn");
+    const toolbarMinimize = document.getElementById("wb-toolbar-minimize-btn");
+    const toolbarRestoreBtn = document.getElementById("wb-toolbar-restore-btn");
+    const toolbar = document.getElementById("wb-toolbar");
+    if (mobileToggle) {
+      mobileToggle.onclick = () => {
+        toolbar.classList.toggle("wb-toolbar-expanded");
+        showMobileUI();
       };
-
-      document.getElementById("wb-tool-table").onclick = () =>
-        togglePanel("wb-panel-table");
-      document.getElementById("wb-btn-insert-table").onclick = () => {
-        const rows = Math.max(
-          1,
-          parseInt(document.getElementById("wb-table-rows").value, 10) || 3,
-        );
-        const cols = Math.max(
-          1,
-          parseInt(document.getElementById("wb-table-cols").value, 10) || 3,
-        );
-
-        const cellW = 160;
-        const cellH = 100;
-        const totalW = cols * cellW;
-        const totalH = rows * cellH;
-
-        const lines = [];
-        const strokeW = getStrokeWidth();
-        const color = hexToRgba(getColor(), getInkOpacity());
-
-        // Horizontal lines
-        for (let i = 0; i <= rows; i++) {
-          const y = i * cellH;
-          lines.push(
-            new fabric.Line([0, y, totalW, y], {
-              stroke: color,
-              strokeWidth: strokeW,
-              strokeUniform: true,
-            }),
-          );
+    }
+    if (mobileMinimize) {
+      mobileMinimize.onclick = (e) => {
+        e.stopPropagation();
+        setToolbarMinimized(true);
+        setMobileUIVisible(false);
+      };
+    }
+    if (toolbarMinimize) {
+      const collapseToolbar = (e) => {
+        if (e) {
+          e.preventDefault();
+          e.stopPropagation();
         }
-
-        // Vertical lines
-        for (let j = 0; j <= cols; j++) {
-          const x = j * cellW;
-          lines.push(
-            new fabric.Line([x, 0, x, totalH], {
-              stroke: color,
-              strokeWidth: strokeW,
-              strokeUniform: true,
-            }),
-          );
+        setToolbarMinimized(true);
+      };
+      toolbarMinimize.onclick = collapseToolbar;
+      toolbarMinimize.addEventListener("pointerdown", collapseToolbar);
+    }
+    if (toolbarRestoreBtn) {
+      const expandToolbar = (e) => {
+        if (e) {
+          e.preventDefault();
+          e.stopPropagation();
         }
+        setToolbarMinimized(false);
+      };
+      toolbarRestoreBtn.onclick = expandToolbar;
+      toolbarRestoreBtn.addEventListener("pointerdown", expandToolbar);
+      toolbarRestoreBtn.addEventListener("touchstart", expandToolbar, { passive: false });
+    }
+    document
+      .getElementById("wb-mobile-close-btn")
+      ?.addEventListener("click", closeWhiteboard);
+    document
+      .getElementById("wb-mobile-pan-left")
+      ?.addEventListener("click", () => mobilePanHorizontal(-1));
+    document
+      .getElementById("wb-mobile-pan-right")
+      ?.addEventListener("click", () => mobilePanHorizontal(1));
+    document
+      .getElementById("wb-mobile-undo")
+      ?.addEventListener("click", undoAction);
+    document
+      .getElementById("wb-mobile-redo")
+      ?.addEventListener("click", redoAction);
+    document
+      .getElementById("wb-mobile-zoom-in")
+      ?.addEventListener("click", () => mobileZoomBy(1.15));
+    document
+      .getElementById("wb-mobile-zoom-out")
+      ?.addEventListener("click", () => mobileZoomBy(0.87));
+    if (mobileUiReveal) {
+      mobileUiReveal.addEventListener("click", () => {
+        showMobileUI();
+        toolbar?.classList.add("wb-toolbar-expanded");
+      });
+    }
 
-        const tableGroup = new fabric.Group(lines, {
-          ...centerPos(totalW, totalH),
-          id: newId(),
+    if (toolbar) {
+      toolbar.addEventListener("mouseenter", () => {
+        isToolbarInteracting = true;
+        clearTimeout(toolbarMinimizeTimer);
+      });
+      toolbar.addEventListener("mouseleave", () => {
+        isToolbarInteracting = false;
+        if (isPresenter && !overlay.classList.contains("wb-toolbar-minimized")) {
+          scheduleToolbarAutoMinimize(TOOLBAR_AUTO_MINIMIZE_MS);
+        }
+      });
+      ["click", "input", "change"].forEach((evt) => {
+        toolbar.addEventListener(
+          evt,
+          () => {
+            if (isPresenter && !overlay.classList.contains("wb-toolbar-minimized")) {
+              scheduleToolbarAutoMinimize(TOOLBAR_AUTO_MINIMIZE_MS);
+            }
+          },
+          { passive: true },
+        );
+      });
+    }
+
+    document.querySelectorAll(".wb-panel").forEach((panel) => {
+      panel.addEventListener("mouseenter", () => {
+        isToolbarInteracting = true;
+        clearTimeout(toolbarMinimizeTimer);
+      });
+      panel.addEventListener("mouseleave", () => {
+        isToolbarInteracting = false;
+        if (isPresenter && !overlay.classList.contains("wb-toolbar-minimized")) {
+          scheduleToolbarAutoMinimize(TOOLBAR_AUTO_MINIMIZE_MS);
+        }
+      });
+    });
+
+    overlay.addEventListener("click", (e) => {
+      if (!toolbar?.contains(e.target) && !toolbarRestoreBtn?.contains(e.target)) {
+        if (isPresenter) {
+          scheduleToolbarAutoMinimize(2500);
+        } else {
+          scheduleMobileUIHide();
+        }
+      }
+    });
+
+    if (!isPresenter) {
+      socket?.on("wb-capture-response", (data) => {
+        if (data?.image) applySnapshotBackground(data.image, false);
+      });
+      socket?.on("wb-clear-snapshot", () => {
+        clearSnapshotBackground(false);
+      });
+      socket?.on("wb-worker-sync-request", () => {
+        socket.emit(overlay.classList.contains("active") ? "wb-open" : "wb-close");
+        socket.emit("wb-state", canvas.toJSON(WB_JSON_PROPS));
+        socket.emit("wb-grid", { visible: gridVisible, opacity: gridOpacity });
+        socket.emit("wb-bg", {
+          alpha: document.getElementById("wb-bg-alpha")?.value ?? 1,
+          dark: isDarkBoard,
         });
-
-        canvas.add(tableGroup);
-        closeAllPanels();
-        setActiveTool("select");
-        syncAdd(tableGroup);
-        recordUndoState();
-      };
-
-      document.getElementById("wb-tool-grid").onclick = () => toggleGrid(true);
-      document.getElementById("wb-grid-opacity").oninput = (e) =>
-        setGridOpacity(e.target.value, true);
-
-      document.getElementById("wb-tool-clear").onclick = () => {
-        if (confirm("Clear entire board?")) {
-          recordUndoStateSync();
-          canvas
-            .getObjects()
-            .slice()
-            .forEach((o) => canvas.remove(o));
-          canvas.renderAll();
-          recordUndoStateSync();
-          if (socket) socket.emit("wb-clear");
-        }
-      };
-
-      document.getElementById("wb-tool-snapshot").onclick = requestScreenSnapshot;
-      document.getElementById("wb-tool-clear-snapshot").onclick = () => clearSnapshotBackground(true);
-      document.getElementById("wb-mobile-snapshot-btn")?.addEventListener("click", requestScreenSnapshot);
-
-      document.getElementById("wb-tool-save").onclick = () => {
         const snapshotImg = document.getElementById("wb-snapshot-img");
         if (snapshotImg && snapshotImg.style.display !== "none" && snapshotImg.src) {
-          const exportCanvas = document.createElement("canvas");
-          exportCanvas.width = CANVAS_WIDTH;
-          exportCanvas.height = CANVAS_HEIGHT;
-          const eCtx = exportCanvas.getContext("2d");
-          eCtx.fillStyle = "#000000";
-          eCtx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
-          eCtx.drawImage(snapshotImg, 0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
-          eCtx.drawImage(canvas.lowerCanvasEl, 0, 0);
-          const a = document.createElement("a");
-          a.href = exportCanvas.toDataURL("image/png");
-          a.download = "whiteboard_annotation.png";
-          a.click();
-        } else {
-          const a = document.createElement("a");
-          a.href = canvas.toDataURL({ format: "png" });
-          a.download = "whiteboard.png";
-          a.click();
+          socket.emit("wb-capture-response", { image: snapshotImg.src });
         }
-      };
+      });
 
-      document.getElementById("wb-tool-prev-board").onclick = () =>
-        loadBoard(currentBoardIndex - 1);
-      document.getElementById("wb-tool-next-board").onclick = () =>
-        loadBoard(currentBoardIndex + 1);
-      document.getElementById("wb-tool-new-board").onclick = newBoard;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.id = "wb-trigger-btn";
+      btn.className = "wb-ready";
+      btn.title = "Open Interactive Board";
+      btn.innerHTML =
+        '<span class="wb-trigger-icon">🖌️</span><span class="wb-trigger-label">Board</span>';
 
-      document.getElementById("wb-tool-close").onclick = closeWhiteboard;
-
-      const mobileToggle = document.getElementById("wb-mobile-tools-toggle");
-      const mobileMinimize = document.getElementById("wb-mobile-minimize-btn");
-      const toolbarMinimize = document.getElementById("wb-toolbar-minimize-btn");
-      const toolbarRestoreBtn = document.getElementById("wb-toolbar-restore-btn");
-      const toolbar = document.getElementById("wb-toolbar");
-      if (mobileToggle) {
-        mobileToggle.onclick = () => {
-          toolbar.classList.toggle("wb-toolbar-expanded");
-          showMobileUI();
-        };
+      let container = document.getElementById("floating-buttons-container");
+      if (!container) {
+        container = document.createElement("div");
+        container.id = "floating-buttons-container";
+        document.body.appendChild(container);
       }
-      if (mobileMinimize) {
-        mobileMinimize.onclick = (e) => {
-          e.stopPropagation();
-          setToolbarMinimized(true);
-          setMobileUIVisible(false);
-        };
-      }
-      if (toolbarMinimize) {
-        const collapseToolbar = (e) => {
-          if (e) {
-            e.preventDefault();
-            e.stopPropagation();
+      container.appendChild(btn);
+
+      triggerBtnRef = btn;
+      btn.addEventListener("click", () => {
+        const isOpen = overlay.classList.contains("active");
+        toggleWhiteboard(!isOpen);
+        if (socket) socket.emit(!isOpen ? "wb-open" : "wb-close");
+        if (!isOpen) {
+          if (socket) {
+            socket.emit("wb-state", canvas.toJSON(["id", "wbBackground"]));
+            socket.emit("wb-grid", {
+              visible: gridVisible,
+              opacity: gridOpacity,
+            });
+            socket.emit("wb-bg", {
+              alpha: document.getElementById("wb-bg-alpha").value,
+              dark: isDarkBoard,
+            });
           }
-          setToolbarMinimized(true);
-        };
-        toolbarMinimize.onclick = collapseToolbar;
-        toolbarMinimize.addEventListener("pointerdown", collapseToolbar);
-      }
-      if (toolbarRestoreBtn) {
-        const expandToolbar = (e) => {
-          if (e) {
-            e.preventDefault();
-            e.stopPropagation();
-          }
-          setToolbarMinimized(false);
-        };
-        toolbarRestoreBtn.onclick = expandToolbar;
-        toolbarRestoreBtn.addEventListener("pointerdown", expandToolbar);
-        toolbarRestoreBtn.addEventListener("touchstart", expandToolbar, { passive: false });
-      }
-      document
-        .getElementById("wb-mobile-close-btn")
-        ?.addEventListener("click", closeWhiteboard);
-      document
-        .getElementById("wb-mobile-pan-left")
-        ?.addEventListener("click", () => mobilePanHorizontal(-1));
-      document
-        .getElementById("wb-mobile-pan-right")
-        ?.addEventListener("click", () => mobilePanHorizontal(1));
-      document
-        .getElementById("wb-mobile-undo")
-        ?.addEventListener("click", undoAction);
-      document
-        .getElementById("wb-mobile-redo")
-        ?.addEventListener("click", redoAction);
-      document
-        .getElementById("wb-mobile-zoom-in")
-        ?.addEventListener("click", () => mobileZoomBy(1.15));
-      document
-        .getElementById("wb-mobile-zoom-out")
-        ?.addEventListener("click", () => mobileZoomBy(0.87));
-      if (mobileUiReveal) {
-        mobileUiReveal.addEventListener("click", () => {
-          showMobileUI();
-          toolbar?.classList.add("wb-toolbar-expanded");
-        });
-      }
+        }
+      });
+    }
 
-      if (toolbar) {
-        toolbar.addEventListener("mouseenter", () => {
-          isToolbarInteracting = true;
-          clearTimeout(toolbarMinimizeTimer);
-        });
-        toolbar.addEventListener("mouseleave", () => {
-          isToolbarInteracting = false;
-          if (isPresenter && !overlay.classList.contains("wb-toolbar-minimized")) {
-            scheduleToolbarAutoMinimize(TOOLBAR_AUTO_MINIMIZE_MS);
-          }
-        });
-        ["click", "input", "change"].forEach((evt) => {
-          toolbar.addEventListener(
-            evt,
-            () => {
-              if (isPresenter && !overlay.classList.contains("wb-toolbar-minimized")) {
-                scheduleToolbarAutoMinimize(TOOLBAR_AUTO_MINIMIZE_MS);
-              }
-            },
-            { passive: true },
+    canvas.on("path:created", function (opt) {
+      opt.path.set({ id: newId() });
+      lastPathTime = Date.now();
+      if (socket) socket.emit("wb-add", opt.path.toJSON(["id"]));
+      recordUndoState();
+
+      if (!isPresenter && isMobile() && scrollEl && !useFitViewport()) {
+        clearTimeout(centerCanvasTimer);
+        centerCanvasTimer = setTimeout(() => {
+          const pathBounds = opt.path.getBoundingRect();
+          const scale = getMobileScale();
+          const strokeCenterX =
+            (pathBounds.left + pathBounds.width / 2) * scale;
+          const viewportMidX = scrollEl.clientWidth / 2;
+          const visibleStrokeCenterX = strokeCenterX - scrollEl.scrollLeft;
+          const maxScrollLeft = Math.max(
+            0,
+            scrollEl.scrollWidth - scrollEl.clientWidth,
           );
-        });
+          const viewportWidth = scrollEl.clientWidth;
+          const strokeRightEdgeX =
+            (pathBounds.left + pathBounds.width) * scale;
+          const strokeLeftEdgeX = pathBounds.left * scale;
+          const targetScrollLeft =
+            visibleStrokeCenterX < viewportMidX
+              ? Math.max(
+                0,
+                Math.min(maxScrollLeft, strokeRightEdgeX - viewportWidth),
+              )
+              : Math.max(0, Math.min(maxScrollLeft, strokeLeftEdgeX));
+          scrollEl.scrollTo({ left: targetScrollLeft, behavior: "smooth" });
+        }, 1000);
       }
+    });
 
-      document.querySelectorAll(".wb-panel").forEach((panel) => {
-        panel.addEventListener("mouseenter", () => {
-          isToolbarInteracting = true;
-          clearTimeout(toolbarMinimizeTimer);
-        });
-        panel.addEventListener("mouseleave", () => {
-          isToolbarInteracting = false;
-          if (isPresenter && !overlay.classList.contains("wb-toolbar-minimized")) {
-            scheduleToolbarAutoMinimize(TOOLBAR_AUTO_MINIMIZE_MS);
-          }
-        });
-      });
+    canvas.on("object:modified", function (opt) {
+      syncModifiedObject(opt.target);
+      scheduleModifyUndo();
+    });
 
-      overlay.addEventListener("click", (e) => {
-        if (!toolbar?.contains(e.target) && !toolbarRestoreBtn?.contains(e.target)) {
-          if (isPresenter) {
-            scheduleToolbarAutoMinimize(2500);
-          } else {
-            scheduleMobileUIHide();
-          }
-        }
-      });
-
-      if (!isPresenter) {
-        socket?.on("wb-capture-response", (data) => {
-          if (data?.image) applySnapshotBackground(data.image, false);
-        });
-        socket?.on("wb-clear-snapshot", () => {
-          clearSnapshotBackground(false);
-        });
-        socket?.on("wb-worker-sync-request", () => {
-          socket.emit(overlay.classList.contains("active") ? "wb-open" : "wb-close");
-          socket.emit("wb-state", canvas.toJSON(WB_JSON_PROPS));
-          socket.emit("wb-grid", { visible:gridVisible, opacity:gridOpacity });
-          socket.emit("wb-bg", {
-            alpha:document.getElementById("wb-bg-alpha")?.value ?? 1,
-            dark:isDarkBoard,
-          });
-          const snapshotImg = document.getElementById("wb-snapshot-img");
-          if (snapshotImg && snapshotImg.style.display !== "none" && snapshotImg.src) {
-            socket.emit("wb-capture-response", { image: snapshotImg.src });
-          }
-        });
-
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.id = "wb-trigger-btn";
-        btn.className = "wb-ready";
-        btn.title = "Open Interactive Board";
-        btn.innerHTML =
-          '<span class="wb-trigger-icon">🖌️</span><span class="wb-trigger-label">Board</span>';
-
-        let container = document.getElementById("floating-buttons-container");
-        if (!container) {
-          container = document.createElement("div");
-          container.id = "floating-buttons-container";
-          document.body.appendChild(container);
-        }
-        container.appendChild(btn);
-
-        triggerBtnRef = btn;
-        btn.addEventListener("click", () => {
-          const isOpen = overlay.classList.contains("active");
-          toggleWhiteboard(!isOpen);
-          if (socket) socket.emit(!isOpen ? "wb-open" : "wb-close");
-          if (!isOpen) {
-            if (socket) {
-              socket.emit("wb-state", canvas.toJSON(["id", "wbBackground"]));
-              socket.emit("wb-grid", {
-                visible: gridVisible,
-                opacity: gridOpacity,
-              });
-              socket.emit("wb-bg", {
-                alpha: document.getElementById("wb-bg-alpha").value,
-                dark: isDarkBoard,
-              });
-            }
-          }
-        });
-      }
-
-      canvas.on("path:created", function (opt) {
-        opt.path.set({ id: newId() });
-        lastPathTime = Date.now();
-        if (socket) socket.emit("wb-add", opt.path.toJSON(["id"]));
-        recordUndoState();
-
-        if (!isPresenter && isMobile() && scrollEl && !useFitViewport()) {
-          clearTimeout(centerCanvasTimer);
-          centerCanvasTimer = setTimeout(() => {
-            const pathBounds = opt.path.getBoundingRect();
-            const scale = getMobileScale();
-            const strokeCenterX =
-              (pathBounds.left + pathBounds.width / 2) * scale;
-            const viewportMidX = scrollEl.clientWidth / 2;
-            const visibleStrokeCenterX = strokeCenterX - scrollEl.scrollLeft;
-            const maxScrollLeft = Math.max(
-              0,
-              scrollEl.scrollWidth - scrollEl.clientWidth,
-            );
-            const viewportWidth = scrollEl.clientWidth;
-            const strokeRightEdgeX =
-              (pathBounds.left + pathBounds.width) * scale;
-            const strokeLeftEdgeX = pathBounds.left * scale;
-            const targetScrollLeft =
-              visibleStrokeCenterX < viewportMidX
-                ? Math.max(
-                    0,
-                    Math.min(maxScrollLeft, strokeRightEdgeX - viewportWidth),
-                  )
-                : Math.max(0, Math.min(maxScrollLeft, strokeLeftEdgeX));
-            scrollEl.scrollTo({ left: targetScrollLeft, behavior: "smooth" });
-          }, 1000);
-        }
-      });
-
-      canvas.on("object:modified", function (opt) {
-        syncModifiedObject(opt.target);
-        scheduleModifyUndo();
-      });
-
-      if (isPresenter && socket) {
+    if (isPresenter && socket) {
       socket.on("wb-open", () => toggleWhiteboard(true));
       socket.on("wb-close", () => toggleWhiteboard(false));
 
@@ -2652,7 +2691,7 @@
           if (typeof data === "string" && data.startsWith("{")) {
             data = JSON.parse(data);
           }
-        } catch (e) {}
+        } catch (e) { }
 
         if (data && typeof data === "object") {
           const rgb = data.dark ? "20,20,20" : "255,255,255";
@@ -2723,6 +2762,15 @@
       });
 
       socket.on("wb-capture-request", async () => {
+        // If an HTML presentation is active, respond with iframe URL instead of a screenshot
+        if (typeof window.getActivePresentationUrl === "function") {
+          const url = window.getActivePresentationUrl();
+          if (url) {
+            applyHtmlBgIframe(url);
+            socket.emit("wb-html-bg", { url });
+            return;
+          }
+        }
         const captureFn = window.capturePresentationViewport || defaultCaptureViewport;
         try {
           const dataUrl = await captureFn();
@@ -2741,6 +2789,14 @@
 
       socket.on("wb-clear-snapshot", () => {
         clearSnapshotBackground(false);
+      });
+
+      // Listen for HTML presentation live iframe background (from other clients or presenter)
+      socket.on("wb-html-bg", (data) => {
+        if (data && data.url) applyHtmlBgIframe(data.url);
+      });
+      socket.on("wb-html-bg-clear", () => {
+        clearHtmlBgIframe(false);
       });
 
       // Request the worker's cached board after every presenter listener is ready.

@@ -2273,6 +2273,17 @@
         iframe.src = '/uploads/' + f.filename;
       }
 
+      // Expose the active HTML presentation URL for whiteboard iframe background
+      window.getActivePresentationUrl = function() {
+        const htmlViewer = document.getElementById('htmlViewerScreen');
+        const isHtmlActive = htmlViewer && !htmlViewer.classList.contains('hidden');
+        const iframe = document.getElementById('htmlPresIframe');
+        if (isHtmlActive && iframe && iframe.src && !iframe.src.endsWith('/') && iframe.src !== window.location.href) {
+          return iframe.src; // e.g. "http://localhost:3000/uploads/pres-xxxx.html"
+        }
+        return null;
+      };
+
       // ════════════════════════════════════════════
       //  SOCKET EVENTS — TEACHER COMMANDS
       // ════════════════════════════════════════════
