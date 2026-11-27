@@ -511,6 +511,46 @@
         }
       }
 
+      // Check if an active HTML interactive presentation is displayed
+      const htmlViewer = document.getElementById("htmlViewerScreen");
+      const isHtmlActive = htmlViewer && !htmlViewer.classList.contains("hidden");
+      const htmlIframe = document.getElementById("htmlPresIframe");
+
+      if (isHtmlActive && htmlIframe && htmlIframe.contentDocument) {
+        try {
+          const iDoc = htmlIframe.contentDocument;
+          const iWin = htmlIframe.contentWindow;
+          const target = (iDoc && iDoc.getElementById("stage")) || (iDoc && iDoc.body) || (iDoc && iDoc.documentElement);
+
+          if (target && typeof html2canvas !== "undefined") {
+            const captured = await html2canvas(target, {
+              useCORS: true,
+              allowTaint: true,
+              logging: false,
+              window: iWin,
+              width: target.offsetWidth || (iWin ? iWin.innerWidth : W),
+              height: target.offsetHeight || (iWin ? iWin.innerHeight : H),
+              windowWidth: iWin ? iWin.innerWidth : W,
+              windowHeight: iWin ? iWin.innerHeight : H,
+            });
+
+            if (captured && captured.width > 0 && captured.height > 0) {
+              const cW = captured.width;
+              const cH = captured.height;
+              const cScale = Math.min(1920 / cW, 1080 / cH);
+              const drawW = cW * cScale;
+              const drawH = cH * cScale;
+              const drawX = (1920 - drawW) / 2;
+              const drawY = (1080 - drawH) / 2;
+              ctx.drawImage(captured, drawX, drawY, drawW, drawH);
+              return offCanvas.toDataURL("image/jpeg", 0.92);
+            }
+          }
+        } catch (err) {
+          console.warn("Direct HTML presentation capture fallback:", err);
+        }
+      }
+
       if (typeof html2canvas !== "undefined") {
         const overlay = document.getElementById("whiteboard-overlay");
         const prevVis = overlay ? overlay.style.visibility : "";

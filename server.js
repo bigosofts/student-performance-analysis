@@ -29,7 +29,7 @@ let whiteboardPort = null;
 function startWhiteboardWorker() {
   const { port1, port2 } = new MessageChannel();
   const worker = new Worker(path.join(__dirname, "server-whiteboard-worker.js"), {
-    workerData: { port:port2 },
+    workerData: { port: port2 },
     transferList: [port2],
   });
   whiteboardPort = port1;
@@ -114,7 +114,7 @@ function terminateConversionChild(child) {
       }
       try {
         child.kill(signal);
-      } catch (_) {}
+      } catch (_) { }
     }
   };
 
@@ -261,7 +261,7 @@ function convertPptxToImages(pptxPath, slideDir) {
       activeConversions--;
     }
   });
-  conversionQueue = queuedConversion.catch(() => {});
+  conversionQueue = queuedConversion.catch(() => { });
   return queuedConversion;
 }
 
@@ -516,7 +516,7 @@ app.post("/upload-quiz", quizUpload.single("quizFile"), (req, res) => {
   if (fs.existsSync(dest)) {
     try {
       fs.unlinkSync(dest);
-    } catch (e) {}
+    } catch (e) { }
   }
 
   // Rename temp to permanent
@@ -618,7 +618,7 @@ app.post("/upload-maze-quiz", mazeQuizUpload.single("quizFile"), (req, res) => {
   if (fs.existsSync(dest)) {
     try {
       fs.unlinkSync(dest);
-    } catch (e) {}
+    } catch (e) { }
   }
 
   fs.renameSync(tempPath, dest);
@@ -753,12 +753,12 @@ io.on("connection", (socket) => {
       // Keep live relay latency low; the worker receives a one-way copy for cache updates.
       socket.broadcast.emit(event, data);
       if (whiteboardPort && ["wb-open", "wb-close", "wb-state", "wb-bg", "wb-grid", "wb-add", "wb-modify", "wb-modify-batch", "wb-remove", "wb-clear", "wb-capture-response", "wb-clear-snapshot"].includes(event)) {
-        whiteboardPort.postMessage({ type:"wb-event", event, data });
+        whiteboardPort.postMessage({ type: "wb-event", event, data });
       }
     });
   });
   socket.on("wb-sync-request", () => {
-    if (whiteboardPort) whiteboardPort.postMessage({ type:"wb-sync-request", socketId:socket.id });
+    if (whiteboardPort) whiteboardPort.postMessage({ type: "wb-sync-request", socketId: socket.id });
   });
 
   // ── Extract client's real IP for mDNS fix ──────────────────
@@ -940,6 +940,10 @@ io.on("connection", (socket) => {
 
   socket.on("pres-close-share", () => {
     socket.broadcast.emit("pres-close-share");
+  });
+
+  socket.on("pres-html-nav", (data) => {
+    socket.broadcast.emit("pres-html-nav", data);
   });
 
   socket.on("class-session-start", (data) => {
@@ -1319,12 +1323,74 @@ app.post(
   },
 );
 
+// ========== HTML INTERACTIVE PRESENTATION UPLOAD ==========
+
+const htmlStorage = multer.diskStorage({
+  destination: (req, file, cb) => cb(null, uploadsDir),
+  filename: (req, file, cb) => {
+    const safe = file.originalname.replace(/[^a-zA-Z0-9._-]/g, "_");
+    cb(null, `pres-${Date.now()}-${safe}`);
+  },
+});
+const htmlUpload = multer({
+  storage: htmlStorage,
+  fileFilter: (req, file, cb) => {
+    const ok = /\.html?$/i.test(file.originalname);
+    cb(ok ? null : new Error("Only .html files are allowed"), ok);
+  },
+  limits: { fileSize: 10 * 1024 * 1024 }, // 10MB
+});
+
+app.post(
+  "/api/presentation/upload-html",
+  htmlUpload.single("presentationHtml"),
+  (req, res) => {
+    if (!req.file) return res.status(400).json({ error: "No file uploaded" });
+    const subject = (req.body.subject || "General").trim();
+    const chapter = (req.body.chapter || "Chapter 1").trim();
+    const filename = req.file.filename;
+    const entry = {
+      filename,
+      originalname: req.file.originalname,
+      subject,
+      chapter,
+      size: req.file.size,
+      uploadedAt: new Date().toLocaleDateString("en-GB"),
+      slideCount: 0,
+      slideDirName: null,
+      converted: true,
+      type: "html",
+    };
+    const meta = loadPresMeta();
+    const existingIdx = meta.findIndex(
+      (m) => m.originalname === req.file.originalname && m.type === "html",
+    );
+    if (existingIdx >= 0) {
+      try {
+        fs.unlinkSync(path.join(uploadsDir, meta[existingIdx].filename));
+      } catch (e) {
+        /* ignore */
+      }
+      meta[existingIdx] = entry;
+    } else {
+      meta.push(entry);
+    }
+    savePresMeta(meta);
+    io.emit("pres-updated");
+    console.log(`[PRES-HTML] Uploaded: ${filename}`);
+    res.json({ status: "ok", filename, originalname: req.file.originalname });
+  },
+);
+
 // Convert on demand
 app.post("/api/presentation/:filename/convert", async (req, res) => {
   const { filename } = req.params;
   const meta = loadPresMeta();
   const entry = meta.find((m) => m.filename === filename);
   if (!entry) return res.status(404).json({ error: "Not found" });
+  if (entry.type === "html") {
+    return res.json({ success: true, slideCount: 0, message: "HTML presentations do not require conversion" });
+  }
 
   const pptxPath = path.join(uploadsDir, filename);
   const slideDir = path.join(uploadsDir, entry.slideDirName);
@@ -1352,13 +1418,15 @@ app.delete("/api/presentation/:filename", (req, res) => {
   // Delete file
   try {
     fs.unlinkSync(path.join(uploadsDir, entry.filename));
-  } catch (e) {}
+  } catch (e) { }
   // Delete slides dir
   try {
-    const slideDir = path.join(uploadsDir, entry.slideDirName);
-    if (fs.existsSync(slideDir))
-      fs.rmSync(slideDir, { recursive: true, force: true });
-  } catch (e) {}
+    if (entry.slideDirName) {
+      const slideDir = path.join(uploadsDir, entry.slideDirName);
+      if (fs.existsSync(slideDir))
+        fs.rmSync(slideDir, { recursive: true, force: true });
+    }
+  } catch (e) { }
 
   meta.splice(idx, 1);
   savePresMeta(meta);
@@ -1523,7 +1591,7 @@ app.put("/api/gallery/:id", galleryUpload.single("image"), (req, res) => {
     try {
       const oldPath = path.join(__dirname, item.url);
       if (fs.existsSync(oldPath)) fs.unlinkSync(oldPath);
-    } catch (e) {}
+    } catch (e) { }
     item.url = "/uploads/gallery/" + req.file.filename;
     if (req.body.type) item.type = req.body.type;
   }
@@ -1551,7 +1619,7 @@ app.delete("/api/gallery/:id", (req, res) => {
     try {
       const filePath = path.join(__dirname, item.url);
       if (fs.existsSync(filePath)) fs.unlinkSync(filePath);
-    } catch (e) {}
+    } catch (e) { }
   }
 
   gallery.splice(index, 1);

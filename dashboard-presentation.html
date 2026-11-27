@@ -522,6 +522,7 @@
       .file-item-info {
         flex: 1;
         min-width: 0;
+        overflow: hidden;
       }
 
       .file-item-name {
@@ -531,6 +532,9 @@
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
+        display: flex;
+        align-items: center;
+        gap: 6px;
       }
 
       .file-item-meta {
@@ -538,7 +542,10 @@
         color: #64748b;
         margin-top: 3px;
         display: flex;
-        gap: 10px;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+        overflow: hidden;
       }
 
       .meta-badge {
@@ -548,12 +555,20 @@
         font-size: 0.7rem;
         font-weight: 600;
         color: #94a3b8;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 140px;
+        display: inline-block;
       }
 
       .file-item-actions {
         display: flex;
         gap: 6px;
         flex-shrink: 0;
+        margin-left: auto;
+        position: relative;
+        z-index: 2;
       }
 
       .icon-btn {
@@ -1450,6 +1465,37 @@
         scrollbar-color: rgba(124, 58, 237, 0.3) transparent;
       }
 
+      /* HTML Interactive Presentation Live Preview Frame */
+      .dash-html-preview-frame {
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        min-height: 480px;
+        max-height: 72vh;
+        border-radius: 14px;
+        overflow: hidden;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        background: #000;
+        position: relative;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      }
+      .dash-html-preview-frame iframe {
+        width: 100%;
+        height: 100%;
+        border: none;
+        display: block;
+      }
+
+      @media (max-width: 900px) {
+        #htmlPresPreviewWrap {
+          padding: 12px 14px !important;
+        }
+        .dash-html-preview-frame {
+          aspect-ratio: 16 / 9;
+          min-height: 220px;
+          max-height: 55vh;
+        }
+      }
+
       .thumb-item {
         flex-shrink: 0;
         width: 100px;
@@ -1749,20 +1795,20 @@
             </div>
             <div>
               <div class="panel-title">Upload Presentation</div>
-              <div class="panel-subtitle">Supports .pptx and .ppt files</div>
+              <div class="panel-subtitle">Supports .pptx, .ppt, .zip and .html files</div>
             </div>
           </div>
 
           <div class="upload-zone" id="dropZone">
             <span class="upload-icon">🗂️</span>
-            <div class="upload-title">Drop your PowerPoint here</div>
+            <div class="upload-title">Drop your file here</div>
             <div class="upload-hint">
-              or click to browse — .pptx, .ppt, or .zip
+              or click to browse — .pptx, .ppt, .zip, or .html
             </div>
             <input
               type="file"
               id="fileDropInput"
-              accept=".pptx,.ppt,.zip"
+              accept=".pptx,.ppt,.zip,.html,.htm"
               style="
                 position: absolute;
                 inset: 0;
@@ -1798,7 +1844,7 @@
                 <div class="file-input-label" id="fileInputLabel">
                   No file chosen...
                 </div>
-                <input type="file" id="fileInput" accept=".pptx,.ppt,.zip" />
+                <input type="file" id="fileInput" accept=".pptx,.ppt,.zip,.html,.htm" />
               </div>
             </div>
             <button class="btn-upload" id="uploadBtn" disabled>
@@ -2016,6 +2062,22 @@
 
             <!-- Thumbnail strip -->
             <div class="thumb-strip" id="thumbStrip"></div>
+
+            <!-- HTML Interactive Presentation Live Full-Height Preview -->
+            <div id="htmlPresPreviewWrap" style="display: none; padding: 16px 28px; width: 100%;">
+              <div style="display: flex; flex-direction: column; gap: 10px; width: 100%;">
+                <div style="padding: 10px 14px; background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.3); border-radius: 8px; color: #6ee7b7; font-size: 0.85rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
+                  <div style="display:flex; align-items:center; gap:8px;">
+                    <span>🌐</span>
+                    <span><strong>Live Interactive Presentation</strong> — use <strong>Prev</strong> / <strong>Next</strong> buttons or arrow keys to navigate.</span>
+                  </div>
+                  <a id="htmlStandaloneLink" href="" target="_blank" style="color: #6ee7b7; font-size: 0.78rem; text-decoration: underline; font-weight: 600;">Open Standalone ↗</a>
+                </div>
+                <div class="dash-html-preview-frame">
+                  <iframe id="dashHtmlPreview" src="" sandbox="allow-scripts allow-same-origin"></iframe>
+                </div>
+              </div>
+            </div>
 
             <!-- Share Tools -->
             <div class="share-section">
@@ -3152,10 +3214,10 @@ Kingdom → Plantae
         e.preventDefault();
         dropZone.classList.remove("drag-over");
         const file = e.dataTransfer.files[0];
-        if (file && file.name.match(/\.(pptx|ppt|zip)$/i)) {
+        if (file && file.name.match(/\.(pptx|ppt|zip|html|htm)$/i)) {
           handleFileSelect(file);
         } else {
-          showToast("Please drop a .pptx, .ppt, or .zip file", "error");
+          showToast("Please drop a .pptx, .ppt, .zip, or .html file", "error");
         }
       });
 
@@ -3188,11 +3250,22 @@ Kingdom → Plantae
         const subject = document.getElementById("subjectInput").value.trim();
         const chapter = document.getElementById("chapterInput").value.trim();
 
+        const isHtml = /\.html?$/i.test(selectedFileObj.name);
         const formData = new FormData();
-        const fieldName = selectedFileObj.name.endsWith(".zip")
-          ? "presentationZip"
-          : "presentation";
-        formData.append(fieldName, selectedFileObj);
+        let endpoint;
+
+        if (isHtml) {
+          formData.append("presentationHtml", selectedFileObj);
+          endpoint = "/api/presentation/upload-html";
+        } else {
+          const fieldName = selectedFileObj.name.endsWith(".zip")
+            ? "presentationZip"
+            : "presentation";
+          formData.append(fieldName, selectedFileObj);
+          endpoint = selectedFileObj.name.endsWith(".zip")
+            ? "/api/presentation/upload-zip"
+            : "/api/presentation/upload";
+        }
         formData.append("subject", subject);
         formData.append("chapter", chapter);
 
@@ -3245,9 +3318,6 @@ Kingdom → Plantae
           uploadBtn.disabled = false;
         });
 
-        const endpoint = selectedFileObj.name.endsWith(".zip")
-          ? "/api/presentation/upload-zip"
-          : "/api/presentation/upload";
         xhr.open("POST", endpoint);
         xhr.send(formData);
       }
@@ -3284,14 +3354,17 @@ Kingdom → Plantae
             (f) => `
     <div class="file-item ${selectedFile && selectedFile.filename === f.filename ? "selected" : ""}"
          onclick="selectPresentation(${JSON.stringify(f).replace(/"/g, "&quot;")})">
-      <div class="file-item-icon">📊</div>
+      <div class="file-item-icon">${f.type === "html" ? "🌐" : "📊"}</div>
       <div class="file-item-info">
-        <div class="file-item-name">${f.originalname}</div>
-        <div class="file-item-meta">
-          <span class="meta-badge">📚 ${f.subject}</span>
-          <span class="meta-badge">📖 ${f.chapter}</span>
+        <div class="file-item-name">
+          <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${f.originalname}</span>
+          ${f.type === "html" ? `<span class="meta-badge" style="background:rgba(16,185,129,0.2);color:#10b981;border:1px solid rgba(16,185,129,0.4);font-size:0.65rem;padding:1px 6px;flex-shrink:0;">HTML</span>` : ""}
         </div>
-        <div class="file-item-meta" style="margin-top:4px">
+        <div class="file-item-meta">
+          <span class="meta-badge" title="${f.subject}">📚 ${f.subject}</span>
+          <span class="meta-badge" title="${f.chapter}">📖 ${f.chapter}</span>
+        </div>
+        <div class="file-item-meta" style="margin-top:2px">
           <span style="color:#475569;font-size:0.7rem">${formatFileSize(f.size)} • ${f.uploadedAt}</span>
         </div>
       </div>
@@ -3336,6 +3409,12 @@ Kingdom → Plantae
             selectedFile = null;
             document.getElementById("noPres").style.display = "";
             document.getElementById("activePresView").style.display = "none";
+            const wrap = document.getElementById("htmlPresPreviewWrap");
+            if (wrap) wrap.style.display = "none";
+            const frame = document.getElementById("dashHtmlPreview");
+            if (frame) frame.src = "";
+            const strip = document.getElementById("thumbStrip");
+            if (strip) strip.style.display = "";
             socket.emit("pres-close");
           }
           loadFileList();
@@ -3363,6 +3442,23 @@ Kingdom → Plantae
         document.getElementById("activeName").textContent = f.originalname;
         updateSlideInfo();
 
+        const wrap = document.getElementById("htmlPresPreviewWrap");
+        const link = document.getElementById("htmlStandaloneLink");
+        const frame = document.getElementById("dashHtmlPreview");
+        const strip = document.getElementById("thumbStrip");
+
+        if (f.type === "html") {
+          if (strip) strip.style.display = "none";
+          if (wrap) wrap.style.display = "block";
+          if (link) link.href = "/uploads/" + f.filename;
+          if (frame) frame.src = "/uploads/" + f.filename;
+        } else {
+          if (wrap) wrap.style.display = "none";
+          if (frame) frame.src = "";
+          if (strip) strip.style.display = "";
+          buildThumbStrip();
+        }
+
         socket.emit("pres-open", { file: f, slide: currentSlide });
         showToast("▶ Opened: " + f.originalname, "success");
       }
@@ -3374,6 +3470,12 @@ Kingdom → Plantae
       });
 
       function updateSlideInfo() {
+        if (selectedFile && selectedFile.type === "html") {
+          document.getElementById("slideCounter").textContent = "🌐";
+          document.getElementById("activeSlideInfo").textContent =
+            "Interactive HTML Presentation";
+          return;
+        }
         const info =
           totalSlides > 0
             ? `Slide ${currentSlide + 1} / ${totalSlides}`
@@ -3388,6 +3490,7 @@ Kingdom → Plantae
       }
 
       function buildThumbStrip() {
+        if (selectedFile && selectedFile.type === "html") return;
         const strip = document.getElementById("thumbStrip");
         if (!selectedFile) return;
         const slideDir = `/uploads/slides-${selectedFile.filename.replace(/\.[^.]+$/, "")}`;
@@ -3410,19 +3513,36 @@ Kingdom → Plantae
         socket.emit("pres-goto-slide", { slide: currentSlide });
       }
 
+      function handlePresNav(direction) {
+        if (selectedFile && selectedFile.type === "html") {
+          socket.emit("pres-html-nav", { direction });
+          const dashIframe = document.getElementById("dashHtmlPreview");
+          if (dashIframe && dashIframe.contentDocument) {
+            const key = direction === "next" ? "ArrowRight" : "ArrowLeft";
+            try {
+              dashIframe.contentDocument.dispatchEvent(
+                new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true })
+              );
+            } catch (e) {}
+          }
+        } else {
+          goToSlide(direction === "next" ? currentSlide + 1 : currentSlide - 1);
+        }
+      }
+
       document
         .getElementById("btnPrev")
-        .addEventListener("click", () => goToSlide(currentSlide - 1));
+        .addEventListener("click", () => handlePresNav("prev"));
       document
         .getElementById("btnNext")
-        .addEventListener("click", () => goToSlide(currentSlide + 1));
+        .addEventListener("click", () => handlePresNav("next"));
 
       document.addEventListener("keydown", (e) => {
         if (document.querySelector(".modal-overlay.open")) return;
         if (e.key === "ArrowRight" || e.key === "ArrowDown")
-          goToSlide(currentSlide + 1);
+          handlePresNav("next");
         if (e.key === "ArrowLeft" || e.key === "ArrowUp")
-          goToSlide(currentSlide - 1);
+          handlePresNav("prev");
       });
 
       document.getElementById("btnFullscreen").addEventListener("click", () => {
@@ -3435,6 +3555,12 @@ Kingdom → Plantae
         selectedFile = null;
         document.getElementById("noPres").style.display = "";
         document.getElementById("activePresView").style.display = "none";
+        const wrap = document.getElementById("htmlPresPreviewWrap");
+        if (wrap) wrap.style.display = "none";
+        const frame = document.getElementById("dashHtmlPreview");
+        if (frame) frame.src = "";
+        const strip = document.getElementById("thumbStrip");
+        if (strip) strip.style.display = "";
         renderFileList(files);
         showToast("Presentation closed", "info");
       });

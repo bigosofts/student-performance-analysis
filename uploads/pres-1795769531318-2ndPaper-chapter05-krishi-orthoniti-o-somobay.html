@@ -1,0 +1,3254 @@
+<!doctype html>
+<html lang="bn">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>কৃষি অর্থনীতি ও সমবায়</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #f4f7ff;
+        --fg: #0f1b3d;
+        --mu: #55627f;
+        --c1: #0d9488;
+        --c2: #4f46e5;
+        --c3: #e11d74;
+        --c4: #d97706;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: var(--bg);
+        color: var(--fg);
+        font-family:
+          "Hind Siliguri", "Noto Sans Bengali", "Kalpurush", "Vrinda",
+          sans-serif;
+        user-select: none;
+      }
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        background: radial-gradient(#c3cdf5 1.3px, transparent 1.4px) 0 0/30px
+          30px;
+      }
+      .o {
+        position: fixed;
+        border-radius: 50%;
+        filter: blur(80px);
+        opacity: 0.5;
+        animation: fl 14s ease-in-out infinite alternate;
+      }
+      .o1 {
+        width: 40vw;
+        height: 40vw;
+        background: #b9c4ff;
+        left: -10vw;
+        top: -10vw;
+      }
+      .o2 {
+        width: 36vw;
+        height: 36vw;
+        background: #99f0dc;
+        right: -8vw;
+        bottom: -10vw;
+        animation-delay: -5s;
+      }
+      @keyframes fl {
+        to {
+          transform: translate(8vw, 6vh) scale(1.2);
+        }
+      }
+      #stage {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 1024px;
+        height: 768px;
+        transform-origin: 0 0;
+        overflow: hidden;
+        background: rgba(255, 255, 255, 0.4);
+      }
+      .lf {
+        position: absolute;
+        font-size: 34px;
+        opacity: 0.35;
+        animation: drift 14s linear infinite;
+        pointer-events: none;
+      }
+      @keyframes drift {
+        from {
+          transform: translate(-60px, -40px) rotate(0);
+        }
+        to {
+          transform: translate(2000px, 1100px) rotate(540deg);
+        }
+      }
+      .s {
+        position: absolute;
+        inset: 0;
+        display: none;
+        flex-direction: column;
+        padding: 24px 44px 64px;
+      }
+      .s.on {
+        display: flex;
+      }
+      .tag {
+        align-self: flex-start;
+        color: #fff;
+        background: linear-gradient(90deg, var(--c2), var(--c1));
+        padding: 2px 18px;
+        border-radius: 99px;
+        font-size: 23px;
+        font-weight: 600;
+        box-shadow: 0 6px 16px rgba(79, 70, 229, 0.3);
+      }
+      h2 {
+        font-size: 58px;
+        line-height: 1.3;
+        font-weight: 700;
+        margin-top: 2px;
+      }
+      h2::after {
+        content: "";
+        display: block;
+        height: 7px;
+        width: 0;
+        margin-top: 2px;
+        border-radius: 9px;
+        background: linear-gradient(90deg, var(--c2), var(--c1), var(--c3));
+      }
+      .s.on h2::after {
+        animation: ul 0.9s 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+      }
+      @keyframes ul {
+        to {
+          width: 200px;
+        }
+      }
+      .bd {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 18px;
+        min-height: 0;
+        margin-top: 10px;
+      }
+      .a {
+        opacity: 0;
+      }
+      .s.on .a {
+        animation: up 0.7s cubic-bezier(0.34, 1.5, 0.64, 1) forwards;
+        animation-delay: calc(var(--i) * 0.1s + 0.15s);
+      }
+      @keyframes up {
+        from {
+          opacity: 0;
+          transform: translateY(40px) scale(0.9);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+      @keyframes bob {
+        50% {
+          transform: translateY(-9px);
+        }
+      }
+      @keyframes rot {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      @keyframes sway {
+        50% {
+          transform: rotate(7deg);
+        }
+      }
+      h1 {
+        font-size: 108px;
+        line-height: 1.35;
+        font-weight: 700;
+        background: linear-gradient(90deg, var(--c2), var(--c3), var(--c1));
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        padding-bottom: 0.1em;
+      }
+      .big {
+        font-size: 40px;
+        line-height: 1.5;
+        font-weight: 600;
+      }
+      blockquote {
+        font-size: 44px;
+        line-height: 1.5;
+        border-left: 8px solid var(--c2);
+        padding-left: 24px;
+        font-weight: 600;
+      }
+      .src {
+        color: var(--c3);
+        font-weight: 600;
+        font-size: 32px;
+        margin-top: 4px;
+      }
+      .ch {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px;
+        justify-content: center;
+      }
+      .ch span {
+        padding: 8px 28px;
+        border-radius: 99px;
+        background: #fff;
+        border: 3px solid var(--c2);
+        color: var(--c2);
+        font-weight: 600;
+        font-size: 38px;
+        box-shadow: 0 8px 20px rgba(79, 70, 229, 0.15);
+      }
+      .ch span:nth-child(3n + 2) {
+        border-color: var(--c1);
+        color: var(--c1);
+      }
+      .ch span:nth-child(3n) {
+        border-color: var(--c3);
+        color: var(--c3);
+      }
+      .g {
+        flex: 1;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 18px;
+        justify-content: center;
+        align-content: stretch;
+        min-height: 0;
+      }
+      .card {
+        width: calc((100% - (var(--n) - 1) * 18px) / var(--n));
+        background: #fff;
+        border-radius: 24px;
+        border-top: 8px solid var(--ac);
+        padding: 10px 16px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+        box-shadow: 0 14px 36px rgba(40, 60, 140, 0.14);
+        cursor: pointer;
+        transition:
+          transform 0.3s,
+          box-shadow 0.3s;
+      }
+      .card:hover {
+        transform: perspective(700px) rotateX(var(--rx, 0deg))
+          rotateY(var(--ry, 0deg)) translateY(-8px);
+        box-shadow: 0 22px 46px rgba(40, 60, 140, 0.24);
+      }
+      .pop {
+        animation: pop 0.5s !important;
+      }
+      @keyframes pop {
+        40% {
+          transform: scale(1.08) rotate(-2deg);
+        }
+      }
+      .card b {
+        display: grid;
+        place-items: center;
+        width: 1.45em;
+        height: 1.45em;
+        border-radius: 50%;
+        background: color-mix(in srgb, var(--ac) 14%, #fff);
+        font-size: var(--is);
+        animation: bob 3.4s ease-in-out infinite;
+        margin-bottom: 6px;
+      }
+      .card h3 {
+        font-size: var(--hs);
+        color: var(--ac);
+        line-height: 1.3;
+      }
+      .card p {
+        font-size: var(--ps);
+        color: var(--mu);
+        line-height: 1.45;
+        margin-top: 4px;
+      }
+      .card ul {
+        list-style: none;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        justify-content: center;
+        margin-top: 8px;
+      }
+      .card li {
+        font-size: var(--ps);
+        background: color-mix(in srgb, var(--ac) 12%, #fff);
+        color: var(--fg);
+        padding: 2px 14px;
+        border-radius: 99px;
+        font-weight: 600;
+      }
+      .k2 {
+        --is: 104px;
+        --hs: 54px;
+        --ps: 38px;
+      }
+      .k3 {
+        --is: 84px;
+        --hs: 44px;
+        --ps: 33px;
+      }
+      .two {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 28px;
+        align-items: center;
+        flex: 1;
+        min-height: 0;
+      }
+      .panel {
+        background: #fff;
+        border-radius: 26px;
+        padding: 16px 22px;
+        box-shadow: 0 14px 36px rgba(40, 60, 140, 0.14);
+      }
+      .ring {
+        position: relative;
+        margin: 0 auto;
+      }
+      .ring svg {
+        position: absolute;
+        inset: 0;
+      }
+      .ring ellipse,
+      .ring line {
+        fill: none;
+        stroke: #a5b4fc;
+        stroke-width: 4;
+        stroke-dasharray: 9 9;
+        animation: dsh 1s linear infinite;
+      }
+      @keyframes dsh {
+        to {
+          stroke-dashoffset: -18;
+        }
+      }
+      .ring.cyc line {
+        display: none;
+      }
+      .ring .ct {
+        position: absolute;
+        transform: translate(-50%, -50%);
+        text-align: center;
+        font-weight: 700;
+        color: #fff;
+        background: linear-gradient(135deg, var(--c2), var(--c1));
+        border-radius: 50%;
+        width: 170px;
+        height: 170px;
+        display: grid;
+        place-content: center;
+        font-size: 30px;
+        line-height: 1.3;
+        box-shadow: 0 14px 36px rgba(79, 70, 229, 0.4);
+        animation: bob 3s ease-in-out infinite;
+      }
+      .rn {
+        position: absolute;
+        transform: translate(-50%, -50%);
+        width: 190px;
+        text-align: center;
+        background: #fff;
+        border-radius: 20px;
+        padding: 6px;
+        border: 3px solid #c7d2fe;
+        font-weight: 600;
+        font-size: 30px;
+        line-height: 1.3;
+        box-shadow: 0 8px 22px rgba(40, 60, 140, 0.15);
+        transition: 0.3s;
+      }
+      .rn b {
+        display: block;
+        font-size: 52px;
+        line-height: 1.2;
+      }
+      .hub .rn {
+        animation: pl 5s infinite;
+        animation-delay: calc(var(--k) * 1s);
+      }
+      .rn.hot,
+      .hub .rn.hot {
+        border-color: var(--c1);
+        transform: translate(-50%, -50%) scale(1.14);
+        box-shadow:
+          0 0 0 8px rgba(13, 148, 136, 0.2),
+          0 16px 40px rgba(13, 148, 136, 0.4);
+      }
+      @keyframes pl {
+        0%,
+        18% {
+          border-color: var(--c1);
+          transform: translate(-50%, -50%) scale(1.12);
+        }
+        30%,
+        100% {
+          border-color: #c7d2fe;
+          transform: translate(-50%, -50%);
+        }
+      }
+      .cyc .rn {
+        width: 250px;
+        font-size: 32px;
+      }
+      .dot {
+        position: absolute;
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        background: var(--c3);
+        transform: translate(-50%, -50%);
+        box-shadow:
+          0 0 0 8px rgba(225, 29, 116, 0.25),
+          0 0 24px var(--c3);
+        z-index: 3;
+      }
+      .tabs {
+        display: grid;
+        grid-template-columns: 310px 1fr;
+        gap: 22px;
+        flex: 1;
+        min-height: 0;
+      }
+      .tl {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        justify-content: center;
+      }
+      .tb {
+        font:
+          600 32px "Hind Siliguri",
+          sans-serif;
+        text-align: left;
+        padding: 10px 18px;
+        border-radius: 18px;
+        border: 3px solid #c7d2fe;
+        background: #fff;
+        color: var(--c2);
+        cursor: pointer;
+        transition: 0.25s;
+      }
+      .tb:hover {
+        transform: translateX(6px);
+      }
+      .tb.on {
+        background: linear-gradient(90deg, var(--c2), var(--c1));
+        color: #fff;
+        border-color: transparent;
+        transform: translateX(12px);
+        box-shadow: 0 10px 24px rgba(79, 70, 229, 0.35);
+      }
+      .tp {
+        display: flex;
+        gap: 16px;
+        flex-wrap: wrap;
+        align-content: stretch;
+      }
+      .tp .card {
+        --n: var(--m);
+      }
+      .hint {
+        font-size: 26px;
+        color: var(--c3);
+        font-weight: 600;
+        animation: blink 1.4s infinite;
+      }
+      @keyframes blink {
+        50% {
+          opacity: 0.35;
+        }
+      }
+      input[type="range"] {
+        width: 100%;
+        height: 14px;
+        accent-color: var(--c3);
+        cursor: pointer;
+        margin: 10px 0;
+      }
+      .num {
+        font-size: 100px;
+        font-weight: 700;
+        color: var(--c2);
+        line-height: 1.1;
+      }
+      .st {
+        font-size: 36px;
+        font-weight: 700;
+        min-height: 44px;
+      }
+      .cal {
+        position: relative;
+        display: grid;
+        grid-template-columns: 130px repeat(12, 1fr);
+        gap: 8px 5px;
+        align-items: center;
+        background: #fff;
+        border-radius: 24px;
+        padding: 16px 18px;
+        box-shadow: 0 14px 36px rgba(40, 60, 140, 0.14);
+        font-weight: 600;
+      }
+      .cal i {
+        font-style: normal;
+        color: var(--mu);
+        text-align: center;
+        font-size: 22px;
+      }
+      .cal > span {
+        font-size: 32px;
+      }
+      .bar {
+        height: 72px;
+        border-radius: 16px;
+        color: #fff;
+        font-size: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transform-origin: left;
+        transform: scaleX(0);
+        cursor: pointer;
+        transition: filter 0.2s;
+      }
+      .bar:hover {
+        filter: brightness(1.12) saturate(1.2);
+      }
+      .s.on .bar {
+        animation: gr 1s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+        animation-delay: calc(var(--i) * 0.15s + 0.6s);
+      }
+      @keyframes gr {
+        to {
+          transform: scaleX(1);
+        }
+      }
+      .nw {
+        position: absolute;
+        top: 44px;
+        bottom: 12px;
+        left: 148px;
+        right: 18px;
+        pointer-events: none;
+      }
+      .nw u {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        width: 5px;
+        border-radius: 5px;
+        background: var(--c3);
+        box-shadow: 0 0 14px var(--c3);
+        left: 0;
+        transition: left 0.9s cubic-bezier(0.5, 0, 0.2, 1);
+      }
+      @keyframes mv {
+        from {
+          left: 0;
+        }
+        to {
+          left: 100%;
+        }
+      }
+      .field {
+        position: relative;
+        background: #92400e;
+        border-radius: 28px;
+        padding: 14px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+        box-shadow:
+          0 18px 40px rgba(120, 53, 15, 0.35),
+          inset 0 0 0 5px #b45309;
+      }
+      .bk {
+        background: var(--bc);
+        border-radius: 18px;
+        text-align: center;
+        padding: 6px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        transition: transform 0.35s;
+        box-shadow: inset 0 -10px 0 rgba(0, 0, 0, 0.08);
+      }
+      .bk.sw {
+        z-index: 5;
+      }
+      .field .bk {
+        position: relative;
+        z-index: 1;
+        transition: transform 760ms cubic-bezier(0.2, 0.8, 0.2, 1);
+        will-change: transform;
+      }
+      .field .bk.sw {
+        z-index: 5;
+      }
+      .bk .bl {
+        font-size: 26px;
+        font-weight: 700;
+        color: #7c2d12;
+      }
+      .bk .pl {
+        font-size: 62px;
+        letter-spacing: 2px;
+        white-space: nowrap;
+      }
+      .bk .pl span {
+        display: inline-block;
+        animation:
+          grow 0.6s backwards,
+          sway 3s ease-in-out infinite;
+      }
+      .bk .bn {
+        font-size: 42px;
+        font-weight: 700;
+      }
+      @keyframes grow {
+        from {
+          transform: scale(0) translateY(30px);
+        }
+      }
+      .fc {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        width: 72px;
+        height: 72px;
+        border-radius: 50%;
+        background: #fff;
+        display: grid;
+        place-items: center;
+        font-size: 42px;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        animation: rot 6s linear infinite;
+        z-index: 2;
+      }
+      .yb {
+        font:
+          700 30px "Hind Siliguri",
+          sans-serif;
+        padding: 6px 18px;
+        border-radius: 99px;
+        border: 3px solid #c7d2fe;
+        background: #fff;
+        color: var(--c2);
+        cursor: pointer;
+        transition: 0.25s;
+      }
+      .yb.on {
+        background: var(--c2);
+        color: #fff;
+        transform: scale(1.12);
+      }
+      .rw {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 34px;
+        font-weight: 600;
+        padding: 4px 14px;
+        border-radius: 14px;
+        background: #f1f5ff;
+        margin-top: 8px;
+        transition: 0.3s;
+      }
+      .tl3 {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        flex: 1;
+      }
+      .tile {
+        flex: 1;
+        background: #fff;
+        border-radius: 26px;
+        text-align: center;
+        padding: 14px 8px 0;
+        box-shadow: 0 14px 36px rgba(40, 60, 140, 0.15);
+        border-bottom: 14px solid #92400e;
+        animation: pl3 9s infinite;
+        animation-delay: calc(var(--k) * 3s);
+        overflow: hidden;
+      }
+      .tile em {
+        font-style: normal;
+        font-size: 30px;
+        color: var(--mu);
+        font-weight: 600;
+      }
+      .tile b {
+        display: block;
+        font-size: 130px;
+        line-height: 1.1;
+        transform-origin: bottom;
+        animation: gw 3s ease-out infinite;
+        animation-delay: calc(var(--k) * 3s);
+      }
+      .tile h3 {
+        font-size: 50px;
+        color: var(--ac);
+      }
+      @keyframes gw {
+        0% {
+          transform: scale(0.2);
+        }
+        60%,
+        100% {
+          transform: scale(1);
+        }
+      }
+      @keyframes pl3 {
+        0%,
+        33% {
+          box-shadow:
+            0 0 0 8px rgba(13, 148, 136, 0.25),
+            0 18px 44px rgba(13, 148, 136, 0.4);
+          transform: translateY(-8px);
+        }
+        40%,
+        100% {
+          transform: none;
+        }
+      }
+      .ar {
+        font-size: 44px;
+        color: var(--c2);
+        animation: bob 1.2s infinite;
+      }
+      .fr {
+        display: inline-flex;
+        flex-direction: column;
+        align-items: center;
+        vertical-align: middle;
+        margin: 0 10px;
+      }
+      .fr u {
+        text-decoration: none;
+        padding: 2px 10px;
+        font-size: 30px;
+      }
+      .fr u:first-child {
+        border-bottom: 5px solid var(--c2);
+      }
+      .br {
+        height: 62px;
+        border-radius: 14px;
+        color: #fff;
+        font-weight: 600;
+        font-size: 32px;
+        padding: 0 18px;
+        display: flex;
+        align-items: center;
+        margin: 8px 0;
+        transform-origin: left;
+        transform: scaleX(0);
+        transition: transform 0.6s cubic-bezier(0.3, 1.4, 0.5, 1);
+      }
+      .mgb {
+        position: relative;
+        height: 380px;
+        min-width: 380px;
+      }
+      .fm {
+        position: absolute;
+        width: 86px;
+        height: 86px;
+        border-radius: 18px;
+        background: #bbf7d0;
+        border: 4px solid #10b981;
+        display: grid;
+        place-items: center;
+        font-size: 44px;
+        animation: mg 6s ease-in-out infinite;
+      }
+      @keyframes mg {
+        0%,
+        20% {
+          transform: none;
+          opacity: 1;
+        }
+        50%,
+        80% {
+          transform: translate(var(--tx), var(--ty)) scale(0.4);
+          opacity: 0;
+        }
+        100% {
+          transform: none;
+          opacity: 1;
+        }
+      }
+      .bgp {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 280px;
+        height: 230px;
+        margin: -115px 0 0 -140px;
+        border-radius: 30px;
+        background: linear-gradient(135deg, #86efac, #fde68a);
+        border: 6px solid #10b981;
+        display: grid;
+        place-content: center;
+        text-align: center;
+        font-size: 34px;
+        font-weight: 700;
+        animation: bgf 6s ease-in-out infinite;
+        opacity: 0;
+        box-shadow: 0 20px 50px rgba(16, 185, 129, 0.4);
+      }
+      @keyframes bgf {
+        0%,
+        35% {
+          opacity: 0;
+          transform: scale(0.3);
+        }
+        55%,
+        85% {
+          opacity: 1;
+          transform: none;
+        }
+        100% {
+          opacity: 0;
+          transform: scale(0.3);
+        }
+      }
+      .pri {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+        flex: 1;
+      }
+      .pri div {
+        border-radius: 24px;
+        color: #fff;
+        font-size: 44px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        box-shadow: 0 12px 30px rgba(40, 60, 140, 0.2);
+        cursor: pointer;
+        transition: 0.3s;
+      }
+      .pri div:hover {
+        transform: scale(1.07) rotate(-1.5deg);
+      }
+      .pri small {
+        background: rgba(255, 255, 255, 0.3);
+        border-radius: 50%;
+        width: 48px;
+        height: 48px;
+        display: grid;
+        place-items: center;
+        font-size: 26px;
+      }
+      .ttl {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 300px;
+        pointer-events: none;
+      }
+      .crp {
+        position: absolute;
+        bottom: 2px;
+        font-size: 60px;
+        animation: sway 3s ease-in-out infinite;
+        transform-origin: bottom;
+      }
+      .trc {
+        position: absolute;
+        bottom: 46px;
+        font-size: 100px;
+        animation: drv 11s linear infinite;
+        transform: scaleX(-1);
+      }
+      @keyframes drv {
+        from {
+          left: -120px;
+        }
+        to {
+          left: 100%;
+        }
+      }
+      .sun {
+        position: absolute;
+        right: 70px;
+        top: 34px;
+        font-size: 110px;
+        animation: rot 20s linear infinite;
+      }
+      .cld {
+        position: absolute;
+        font-size: 80px;
+        opacity: 0.9;
+        animation: cl 18s ease-in-out infinite alternate;
+      }
+      @keyframes cl {
+        to {
+          transform: translateX(90px);
+        }
+      }
+      .go {
+        font:
+          700 40px "Hind Siliguri",
+          sans-serif;
+        color: #fff;
+        background: linear-gradient(90deg, var(--c2), var(--c3));
+        border: 0;
+        border-radius: 99px;
+        padding: 8px 40px;
+        cursor: pointer;
+        box-shadow: 0 14px 30px rgba(79, 70, 229, 0.4);
+        animation: bob 2s infinite;
+        align-self: flex-start;
+        pointer-events: auto;
+      }
+      #hud {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 50px;
+        z-index: 10;
+        padding: 0 24px;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        background: rgba(255, 255, 255, 0.8);
+        backdrop-filter: blur(10px);
+        border-top: 1px solid #dbe3ff;
+      }
+      #dots {
+        flex: 1;
+        display: flex;
+        gap: 4px;
+      }
+      #dots i {
+        flex: 1;
+        height: 10px;
+        background: #dbe3ff;
+        border-radius: 4px;
+        cursor: pointer;
+        transition: 0.3s;
+      }
+      #dots i.d {
+        background: linear-gradient(90deg, var(--c2), var(--c1));
+      }
+      #dots i.cur {
+        background: var(--c3);
+        transform: scaleY(1.6);
+      }
+      #n {
+        color: var(--mu);
+        font-size: 20px;
+        font-weight: 600;
+        min-width: 80px;
+        text-align: center;
+      }
+      #hud button {
+        background: #fff;
+        color: var(--c2);
+        border: 2px solid #c7d2fe;
+        border-radius: 50%;
+        width: 38px;
+        height: 38px;
+        font-size: 18px;
+        cursor: pointer;
+        transition: 0.2s;
+      }
+      #hud button:hover {
+        background: var(--c2);
+        color: #fff;
+        transform: scale(1.1);
+      }
+      #wipe {
+        position: absolute;
+        inset: 0;
+        z-index: 20;
+        pointer-events: none;
+        background: linear-gradient(100deg, #4f46e5, #0d9488 60%, #e11d74);
+        transform: translateX(-101%);
+      }
+      #wipe.run {
+        animation: wp 0.8s cubic-bezier(0.7, 0, 0.3, 1);
+      }
+      @keyframes wp {
+        0% {
+          transform: translateX(-101%);
+        }
+        45%,
+        55% {
+          transform: none;
+        }
+        100% {
+          transform: translateX(101%);
+        }
+      }
+      .s.m .a {
+        animation: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+      }
+      @keyframes wig {
+        25% {
+          transform: rotate(-14deg) scale(1.2);
+        }
+        75% {
+          transform: rotate(14deg) scale(1.2);
+        }
+      }
+      .card {
+        position: relative;
+      }
+      .card:hover b {
+        animation: wig 0.7s;
+      }
+      .card.ok {
+        background: #ecfdf5;
+        border-top-color: #10b981;
+      }
+      .card.ok::after {
+        content: "✓";
+        position: absolute;
+        top: 8px;
+        right: 12px;
+        width: 46px;
+        height: 46px;
+        border-radius: 50%;
+        background: #10b981;
+        color: #fff;
+        display: grid;
+        place-items: center;
+        font-size: 30px;
+        animation: pop 0.5s;
+      }
+      .mt {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        font-size: 34px;
+        font-weight: 700;
+      }
+      .mt #im {
+        font-size: 64px;
+        min-width: 80px;
+        text-align: center;
+      }
+      .mb {
+        flex: 1;
+        height: 24px;
+        background: #dbe3ff;
+        border-radius: 14px;
+        overflow: hidden;
+      }
+      .mb i {
+        display: block;
+        height: 100%;
+        width: 0;
+        background: linear-gradient(90deg, var(--c2), var(--c1), var(--c3));
+        transition:
+          width 0.7s,
+          background 0.5s;
+      }
+      .cal i {
+        cursor: pointer;
+        border-radius: 10px;
+        transition: 0.3s;
+      }
+      .cal i.hot {
+        background: var(--c3);
+        color: #fff;
+        transform: scale(1.12);
+      }
+      .ch span {
+        transition: 0.4s;
+      }
+      .ch span.off {
+        opacity: 0.25;
+        filter: grayscale(1);
+        transform: scale(0.92);
+      }
+      .yb {
+        font-size: 26px !important;
+        padding: 5px 12px !important;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="o o1"></div>
+    <div class="o o2"></div>
+    <div id="stage">
+      <div id="deck"></div>
+      <div id="wipe"></div>
+      <div id="hud">
+        <button id="pv" aria-label="আগে">←</button>
+        <div id="dots"></div>
+        <span id="n"></span><button id="fs" aria-label="ফুল স্ক্রিন">⛶</button
+        ><button id="nx" aria-label="পরে">→</button>
+      </div>
+    </div>
+    <script>
+      var K = 1,
+        AFOK = 0;
+      const bn = (n) => String(n).replace(/\d/g, (d) => "০১২৩৪৫৬৭৮৯"[d]);
+      const AC = [
+        "#4f46e5",
+        "#0d9488",
+        "#e11d74",
+        "#d97706",
+        "#0284c7",
+        "#7c3aed",
+      ];
+      const C = (a, n) => {
+        n = n || a.length;
+        return `<div class="g k${n > 4 ? 3 : n}" style="--n:${n}">${a
+          .map(
+            ([i, t, d], k) =>
+              `<div class="card a" style="--ac:${AC[k % 6]}"><b>${i}</b><h3>${t}</h3>${
+                d
+                  ? d.includes(" · ")
+                    ? `<ul>${d
+                        .split(" · ")
+                        .map((x) => `<li>${x}</li>`)
+                        .join("")}</ul>`
+                    : `<p>${d}</p>`
+                  : ""
+              }</div>`,
+          )
+          .join("")}</div>`;
+      };
+      const HC = (a) =>
+        `<div class="ch">${a.map((x) => `<span class="a">${x}</span>`).join("")}</div>`;
+      const Q = (t, s) =>
+        `<blockquote class="a">${t}</blockquote>${s ? `<p class="src a">${s}</p>` : ""}`;
+      const P = (t) => `<p class="big a">${t}</p>`;
+      const ring = (ctr, it, W, H, rx, ry, cls) => {
+        const cx = W / 2,
+          cy = H / 2,
+          pos = (i) => {
+            const a = (2 * Math.PI * i) / it.length;
+            return [cx + rx * Math.sin(a), cy - ry * Math.cos(a)];
+          };
+        return `<div class="ring a ${cls}" style="width:${W}px;height:${H}px"><svg width="${W}" height="${H}"><ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}"/>${it
+          .map((_, i) => {
+            const [x, y] = pos(i);
+            return `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}"/>`;
+          })
+          .join(
+            "",
+          )}</svg><div class="ct" style="left:${cx}px;top:${cy}px">${ctr}</div>${it
+          .map(([e, t], k) => {
+            const [x, y] = pos(k);
+            return `<div class="rn" style="left:${x}px;top:${y}px;--k:${k}"><b>${e}</b>${t}</div>`;
+          })
+          .join("")}</div>`;
+      };
+      const M = [
+        "বৈশাখ",
+        "জ্যৈষ্ঠ",
+        "আষাঢ়",
+        "শ্রাবণ",
+        "ভাদ্র",
+        "আশ্বিন",
+        "কার্তিক",
+        "অগ্র",
+        "পৌষ",
+        "মাঘ",
+        "ফাল্গুন",
+        "চৈত্র",
+      ];
+      const bar = (n, a, b, c, i, e) =>
+        `<span style="grid-row:${i + 2}">${n}</span><div class="bar" style="grid-row:${i + 2};grid-column:${a + 1}/${b + 2};background:${c};--i:${i}">${e}</div>`;
+      const TABS = [
+        [
+          "💹",
+          "অর্থনৈতিক",
+          [
+            [
+              "👪",
+              "পারিবারিক",
+              "নিজেদের প্রয়োজন মেটানোর জন্য; পরিবারের সদস্যরাই শ্রম দেয়।",
+            ],
+            [
+              "🏢",
+              "বাণিজ্যিক",
+              "বিক্রয় ও মুনাফার উদ্দেশ্যে বড় পরিসরে উৎপাদন।",
+            ],
+          ],
+        ],
+        [
+          "🏷️",
+          "মালিকানা",
+          [
+            ["🙋", "ব্যক্তি", "একজন ব্যক্তির মালিকানা ও সিদ্ধান্ত।"],
+            ["🤝", "যৌথ", "একাধিক ব্যক্তির পুঁজি; লাভ-ক্ষতি ভাগাভাগি।"],
+            ["🏛️", "রাষ্ট্রীয়", "সরকারের মালিকানা; গবেষণা ও বীজ উৎপাদনে।"],
+          ],
+        ],
+        [
+          "📐",
+          "আয়তন",
+          [
+            [
+              "🌱",
+              "ক্ষুদ্র ও মাঝারি",
+              "অল্প জমি, শ্রমনির্ভর; দেশের বেশিরভাগ খামার।",
+            ],
+            ["🌾", "বৃহৎ", "অধিক জমি, যন্ত্র ও মূলধননির্ভর।"],
+          ],
+        ],
+        [
+          "🧺",
+          "পণ্যের সংখ্যা",
+          [
+            ["1️⃣", "একক", "মাত্র একটি পণ্য উৎপাদন, যেমন শুধু ধান।"],
+            ["🔀", "মিশ্র", "ফসল, পশু, মাছ—একসাথে; ঝুঁকি কম।"],
+          ],
+        ],
+        [
+          "⏳",
+          "স্থায়িত্ব",
+          [
+            ["🏠", "স্থায়ী", "একই জায়গায় দীর্ঘদিন; অবকাঠামো পাকা।"],
+            [
+              "🚐",
+              "স্থানান্তরী",
+              "প্রয়োজনে এক স্থান থেকে অন্য স্থানে সরানো যায়।",
+            ],
+            ["🐪", "যাযাবর", "চারণভূমির খোঁজে পশুপালকেরা ঘুরে বেড়ায়।"],
+          ],
+        ],
+      ];
+      const CR = [
+        ["🌾", "ধান", "#fde68a"],
+        ["🫘", "ডাল", "#fbcfe8"],
+        ["🥬", "সবজি", "#bbf7d0"],
+        ["🌼", "সরিষা", "#fef08a"],
+      ];
+      const BL = ["ক", "খ", "গ", "ঘ"];
+      const px = (x) => 50 + (400 * x) / 100,
+        g = (x) => (1 - Math.exp(-x / 30)) / (1 - Math.exp(-100 / 30)),
+        py = (x) => 310 - 270 * g(x);
+      const curve = Array.from(
+        { length: 51 },
+        (_, i) =>
+          (i ? "L" : "M") + px(i * 2).toFixed(1) + " " + py(i * 2).toFixed(1),
+      ).join("");
+      const lf = Array.from(
+        { length: 7 },
+        (_, i) =>
+          `<span class="lf" style="top:${i * 90}px;left:${-60 - i * 150}px;animation-delay:${-i * 2.2}s">${["🍃", "🌿", "🍀"][i % 3]}</span>`,
+      ).join("");
+
+      const S = [
+        [
+          "",
+          "",
+          `<div class="cover-layout a"><div class="cover-copy"><div class="cover-kicker">🌱 কৃষি শিক্ষা · ইন্টার‍্যাকটিভ পাঠ</div><h1>কৃষি অর্থনীতি<br>ও সমবায়</h1><p class="cover-subtitle">🌾 মাঠ থেকে বাজার</p><button class="go" onclick="fsOn();go(1);startAuto()">▶ শুরু করুন</button></div><aside class="instructor-card"><div class="teacher-mark">👨‍🏫</div><p class="teacher-label">ক্লাস পরিচালনায়ঃ</p><h3>আব্দুল্লাহ আল আমিন</h3><p class="teacher-role">প্রভাষক (কৃষি শিক্ষা) · RCPSC</p><div class="teacher-rule"></div><p class="teacher-degree">বিএসসি (কৃষি) অনার্স · BAU, </p><p class="teacher-degree">মাস্টার্স ইন প্ল্যান্ট প্যাথলজি · BAU</p></aside></div><div class="ttl"><div class="sun">☀️</div><span class="cld" style="left:80px;top:300px">☁️</span><span class="cld" style="left:560px;top:380px;animation-delay:-6s">☁️</span>${Array.from({ length: 30 }, (_, i) => `<span class="crp" style="left:${i * 66 - 10}px;animation-delay:${-i * 0.3}s">🌾</span>`).join("")}<span class="trc">🚜</span></div>`,
+        ],
+        [
+          "অর্থনীতি",
+          "অর্থনীতি কী?",
+          Q(
+            "অর্থনীতি হলো এমন একটি বিজ্ঞান, যা সম্পদ সৃষ্টি, বণ্টন ও সমস্যা নিয়ে আলোচনা করে।",
+            "— অ্যাডাম স্মিথ",
+          ) +
+            C([
+              ["🏭", "সৃষ্টি", "সম্পদ উৎপাদন"],
+              ["⚖️", "বণ্টন", "ভাগ-বাঁটোয়ারা"],
+              ["🧩", "সমস্যা", "অভাব বনাম সম্পদ"],
+            ]),
+        ],
+        [
+          "কৃষি অর্থনীতি",
+          "কৃষি অর্থনীতি কী?",
+          `<div class="two" style="grid-template-columns:1fr 640px"><div>${P("অর্থনীতির যে শাখায় কৃষির কর্মকাণ্ড নিয়ে আলোচনা করা হয়, তাই কৃষি অর্থনীতি।")}</div>${ring(
+            "🌾<br>কৃষি<br>অর্থনীতি",
+            [
+              ["💰", "মূলধন"],
+              ["🏦", "কৃষি ঋণ"],
+              ["📈", "লাভ-লোকসান"],
+              ["🚚", "বাজারজাতকরণ"],
+              ["🛒", "ভোক্তা বিতরণ"],
+            ],
+            640,
+            500,
+            225,
+            190,
+            "hub",
+          )}</div>`,
+        ],
+        [
+          "খামার",
+          "খামার ও খামারকরণ",
+          C(
+            [
+              [
+                "🏡",
+                "খামার",
+                "কৃষকের একটি সংগঠিত উৎপাদন, ব্যবস্থাপনা ও ভোগের একক।",
+              ],
+              [
+                "🚜",
+                "খামারকরণ (ফার্মিং)",
+                "জমি, উপকরণ ও শ্রমিকের উপযুক্ত ব্যবহারে খাদ্য ও প্রয়োজনীয় দ্রব্য উৎপাদন।",
+              ],
+            ],
+            2,
+          ),
+        ],
+        [
+          "খামার",
+          "খামারের প্রকারভেদ",
+          C([
+            ["🌽", "ফসল খামার", "যেকোনো ফসল উৎপাদন করা হয়।"],
+            ["🐄", "প্রাণিসম্পদ খামার", "সব পশু-পাখি ও মৎস্য পালন করা হয়।"],
+            ["🐣", "হ্যাচারি ও নার্সারি", "পোনা, ডিম বা বাচ্চা তৈরি করা হয়।"],
+          ]),
+        ],
+        [
+          "আদর্শ খামার",
+          "একটি আদর্শ খামারে যা থাকবে",
+          '<div id="ideal" style="display:contents">' +
+            C(
+              [
+                ["💰", "মূলধন"],
+                ["📍", "ভালো অবস্থান"],
+                ["🧰", "প্রয়োজনীয় উপকরণ"],
+                ["🚛", "ভালো পরিবহন"],
+                ["👨‍🌾", "দক্ষ পরিচালক"],
+                ["📈", "লাভজনক উৎপাদন"],
+              ],
+              3,
+            ) +
+            '</div><div class="mt a"><span id="im">🏚️</span><div class="mb"><i id="ib"></i></div><span id="it">০/৬</span></div><p class="hint" style="text-align:center">👆 এক একটি কার্ডে ট্যাপ করে খামার গড়ে তুলুন</p>',
+          "ideal",
+        ],
+        [
+          "উদ্দেশ্য ও কার্যাবলি",
+          "খামারের উদ্দেশ্য ও কার্যাবলি",
+          C(
+            [
+              [
+                "🎯",
+                "উদ্দেশ্য",
+                "পরিকল্পিত ফসল উৎপাদন · সীমিত সম্পদের সুষ্ঠু ব্যবহার · খামারের স্থায়িত্ব বৃদ্ধি · অধিক মুনাফা",
+              ],
+              [
+                "⚙️",
+                "কার্যাবলি",
+                "পরিকল্পনা · খামার স্থাপন · উপকরণ ক্রয় · পণ্য বিক্রয় · পরিচর্যা · দৈনন্দিন কাজ পরিচালনা · সর্বোত্তম সম্পদ ব্যবহার · শ্রমিক বণ্টন",
+              ],
+            ],
+            2,
+          ),
+        ],
+        [
+          "শ্রেণীবিভাগ",
+          "খামারের শ্রেণীবিভাগ",
+          `<div class="tabs a"><div class="tl">${TABS.map((t, i) => `<button class="tb${i ? "" : " on"}" data-t="${i}">${t[0]} ${t[1]}</button>`).join("")}<p class="hint">👆 ট্যাপ করুন</p></div><div class="tp" id="tp"></div></div>`,
+          "tab",
+        ],
+        [
+          "ব্যবস্থাপনা নীতি",
+          "ক্রমহ্রাসমান আয় নীতি",
+          `<div class="two"><div class="a"><svg viewBox="0 0 480 360" style="width:100%"><path d="M50 20V310H460" stroke="#93a4c8" stroke-width="4" fill="none"/><path d="${curve}" stroke="#10c9a0" stroke-width="7" fill="none" stroke-linecap="round"/><text x="70" y="270" fill="#d97706" font-size="22" font-weight="700">দ্রুত বাড়ছে ↗</text><text x="290" y="60" fill="#e11d74" font-size="22" font-weight="700">আর বাড়ে না →</text><text x="360" y="345" fill="#55627f" font-size="22">উপকরণ →</text><text x="4" y="22" fill="#55627f" font-size="22">আয় ↑</text><line id="gx" stroke="#e11d74" stroke-dasharray="6 6" stroke-width="3"/><line id="gy" stroke="#e11d74" stroke-dasharray="6 6" stroke-width="3"/><circle id="mk" r="15" fill="#e11d74" stroke="#fff" stroke-width="4"/></svg></div><div>${P("উপকরণ বাড়ালে আয় বাড়ে, কিন্তু একসময় আরও বাড়ালেও আয় আর বাড়ে না।")}<div class="panel a" style="margin-top:12px;text-align:center"><div style="font-size:30px;color:var(--mu)">সার দেওয়া হলো: <b id="dv">০</b> কেজি</div><div class="num" id="dn">০</div><div class="st" id="ds"></div><input type="range" id="sl" min="0" max="100" value="0"><div class="hint" style="font-size:26px">👆 টানুন · Law of Diminishing Return</div></div></div></div>`,
+          "dim",
+        ],
+        [
+          "ব্যবস্থাপনা নীতি",
+          "আরও তিনটি নীতি",
+          C([
+            [
+              "🧾",
+              "ব্যয় নীতি",
+              "বাড়তি ব্যয় যতটুকু বাড়তি আয় আনে, ততটুকুই বিনিয়োগ করা।",
+            ],
+            [
+              "🔄",
+              "প্রতিস্থাপন নীতি",
+              "একটি উপকরণ বা ফসলের বদলে লাভজনক আরেকটি ব্যবহার।",
+            ],
+            [
+              "⚡",
+              "সুযোগ ব্যয় নীতি",
+              "একটি বেছে নিলে অন্যটির যে আয় ছাড়তে হয়, সেটিই ব্যয়।",
+            ],
+          ]),
+        ],
+        [
+          "খামার স্থাপন",
+          "স্থাপনের বিবেচ্য বিষয়",
+          C(
+            [
+              [
+                "🌦️",
+                "প্রাকৃতিক ও সম্পদগত",
+                "আবহাওয়া · ভূমি · সেচ ও নিকাশ · মাটির উর্বরতা",
+              ],
+              [
+                "💼",
+                "আর্থসামাজিক",
+                "ভূমির মূল্য · উৎপাদনশীলতা · যোগাযোগ · খামার ও ফসলের ধরন · ঋণের প্রাপ্যতা",
+              ],
+            ],
+            2,
+          ),
+        ],
+        [
+          "সমস্যা সমাধান",
+          "শস্য পঞ্জিকা (Crop Calendar)",
+          P("বারো মাসে কোন ফসল, কোন কাজ, কীভাবে হবে—তার কর্মপরিকল্পনা।") +
+            `<div class="cal a"><span></span>${M.map((m, k) => `<i data-m="${k}">${m}</i>`).join("")}${bar("আউশ", 1, 4, "#f59e0b", 0, "☀️")}${bar("আমন", 3, 8, "#10b981", 1, "🌧️")}${bar("রবি ফসল", 7, 11, "#6d5dfc", 2, "🥬")}${bar("বোরো", 9, 12, "#ec4899", 3, "🌾")}<div class="nw"><u></u></div></div><div class="ch" id="cs"></div>`,
+          "cal",
+        ],
+        [
+          "শস্য পঞ্জিকা",
+          "গুরুত্ব ও প্রকার",
+          C(
+            [
+              ["🗓️", "কাজের সঠিক সময়"],
+              ["🧮", "উপকরণের হিসাব"],
+              ["👷", "শ্রমিকের সুষ্ঠু বণ্টন"],
+              ["💸", "খরচ ও আয়ের পূর্বাভাস"],
+              ["♻️", "জমির সর্বোত্তম ব্যবহার"],
+              ["📋", "প্রকার", "ছক বা সরণি ভিত্তিক · রেখাচিত্র ভিত্তিক"],
+            ],
+            3,
+          ),
+        ],
+        [
+          "ফসল বিন্যাস",
+          "ফসল বিন্যাস",
+          P(
+            "এক বছরে একটি জমিতে যেসব ফসল পরপর চাষ করা যায়, তার ক্রমই ফসল বিন্যাস।",
+          ) +
+            `<div class="tl3 a">${[
+              ["১ম ফসল", "🌾", "বোরো"],
+              ["২য় ফসল", "🌿", "আউশ"],
+              ["৩য় ফসল", "🌾", "আমন"],
+            ]
+              .map(
+                (x, k) =>
+                  `${k ? '<span class="ar">➜</span>' : ""}<div class="tile" style="--k:${k};--ac:${AC[k]}"><em>${x[0]}</em><b>${x[1]}</b><h3>${x[2]}</h3></div>`,
+              )
+              .join("")}</div>`,
+        ],
+        [
+          "শস্য পর্যায়",
+          "শস্য পর্যায়",
+          `<div class="two" style="grid-template-columns:520px 1fr"><div class="field a" id="fd" style="height:490px"><div class="fc">↻</div>${BL.map((_, i) => `<div class="bk" id="b${i}"></div>`).join("")}</div><div class="a"><div style="display:flex;gap:8px;margin-bottom:10px"><button class="yb md on" data-m="0">🔁 শস্য পর্যায়</button><button class="yb md" data-m="1">⛔ একই ফসল</button></div><div style="display:flex;gap:6px;margin-bottom:10px">${[1, 2, 3, 4].map((y) => `<button class="yb${y == 1 ? " on" : ""}" data-y="${y - 1}">বছর ${bn(y)}</button>`).join("")}</div><div style="font-size:28px;font-weight:700">🌍 মাটির উর্বরতা <span id="fv"></span></div><div class="mb" style="height:26px;margin:6px 0 4px"><i id="fi"></i></div><div id="rw"></div></div></div>`,
+          "rot",
+        ],
+        [
+          "শস্য পর্যায়",
+          "শস্য পর্যায়ের নীতিমালা",
+          C(
+            [
+              ["🌤️", "স্থানীয় জলবায়ুর সাথে মানানসই ফসল"],
+              ["🌱", "অধিক শোষণকারীর পর সবুজ সার জাতীয়"],
+              ["🛡️", "ক্ষয়কারীর পর ক্ষয়রোধী ফসল"],
+              ["⬇️", "অগভীর মূলের পর গভীর মূলের ফসল"],
+              ["🔁", "এক জাতের পর অন্য জাত"],
+            ],
+            3,
+          ),
+        ],
+        [
+          "ফসলের নিবিড়তা",
+          "ফসলের নিবিড়তা",
+          `<div class="two" style="grid-template-columns:1.15fr .85fr"><div>${P("এক বছরে একটি জমিতে যতগুলো ফসল চাষ করা যায়।")}<div class="panel a" style="margin-top:14px;font-size:30px;white-space:nowrap;font-weight:700;color:var(--c2);text-align:center;line-height:1.4">নিবিড়তা =<span class="fr"><u>সর্বমোট আবাদী জমি</u><u>প্রকৃত আবাদী জমি</u></span>× ১০০</div></div><div class="panel a"><div class="br" id="r0" style="background:#f59e0b">🌼 ১ম ফসল · সরিষা</div><div class="br" id="r1" style="background:#4f46e5">🌾 ২য় ফসল · বোরো</div><div class="br" id="r2" style="background:#0d9488">🌾 ৩য় ফসল · আমন</div><div class="num" id="cn" style="text-align:center;font-size:96px">০%</div><p style="text-align:center;color:var(--mu);font-weight:600;font-size:24px">১ বিঘা × <b id="cc">৩</b> ফসল = <b id="cp">৩০০</b>% নিবিড়তা</p><input type="range" id="ci" min="1" max="3" step="1" value="3"><div class="hint" style="text-align:center">👆 ফসলের সংখ্যা বদলান</div></div></div>`,
+          "cnt",
+        ],
+        [
+          "কৃষি ঋণ",
+          "কৃষি ঋণের প্রকারভেদ",
+          C(
+            [
+              ["⏱️", "মেয়াদ", "স্বল্প · মধ্য · দীর্ঘ"],
+              ["🎯", "উদ্দেশ্য", "উৎপাদন · অনুৎপাদন · ভোগজনিত"],
+              ["📏", "পরিমাণ", "ক্ষুদ্র ঋণ · বৃহৎ ঋণ"],
+              ["🏦", "উৎস", "প্রাতিষ্ঠানিক · অপ্রাতিষ্ঠানিক"],
+            ],
+            2,
+          ),
+        ],
+        [
+          "কৃষি সমবায়",
+          "কৃষি সমবায় কী?",
+          `<div class="two"><div>${Q("একই চিন্তাধারার কিছু মানুষ এক জোট হয়ে কোনো নির্দিষ্ট কাজ করার নামই সমবায়।")}<div style="margin-top:22px">${HC(["🤝 একজোট", "🎯 এক লক্ষ্য", "🌾 কৃষি"])}</div></div><div class="mgb a">${[
+            [0, 0],
+            [300, 10],
+            [20, 270],
+            [310, 280],
+            [160, 300],
+          ]
+            .map(
+              ([x, y], i) =>
+                `<div class="fm" style="left:${x + 10}px;top:${y}px;--tx:${185 - x - 43}px;--ty:${160 - y - 43}px;animation-delay:${i * 0.1}s">${i % 2 ? "👩‍🌾" : "👨‍🌾"}</div>`,
+            )
+            .join("")}<div class="bgp">🏞️<br>বৃহৎ খামার</div></div></div>`,
+        ],
+        [
+          "সমবায়",
+          "সমবায়ের উদ্দেশ্য",
+          C(
+            [
+              ["📦", "সর্বাধিক কৃষিপণ্য উৎপাদন"],
+              ["🧱", "ক্ষুদ্র জমি একত্র করে বৃহৎ খামার গঠন"],
+              ["🏪", "উৎপাদন ও বাজারজাতকরণ ব্যবস্থা"],
+              ["🧰", "কৃষি উপকরণ সংগ্রহ"],
+              ["🎓", "কৃষি প্রশিক্ষণ প্রদান"],
+            ],
+            3,
+          ),
+        ],
+        [
+          "সমবায়",
+          "কৃষি সমবায়ের মূলনীতি",
+          `<div class="pri">${["একতা", "সততা", "গণতন্ত্র", "সহযোগিতা", "সমঅধিকার", "মিতব্যয়িতা", "নিরপেক্ষ মানদণ্ড", "আঞ্চলিকতা", "আস্থা ও বিশ্বাস"].map((t, i) => `<div class="a" style="background:${AC[i % 6]}"><small>${bn(i + 1)}</small>${t}</div>`).join("")}</div>`,
+        ],
+        [
+          "সমবায়",
+          "সমবায়ের প্রকারভেদ",
+          C(
+            [
+              [
+                "🎯",
+                "উদ্দেশ্য ভিত্তিক",
+                "কৃষি সঞ্চয় · কৃষি উপকরণ · পণ্য বাজারজাতকরণ",
+              ],
+              [
+                "👩‍🌾",
+                "পেশা ভিত্তিক",
+                "কৃষক · মৎস্যজীবী · দুগ্ধ · পোল্ট্রি · ফুল ও ফল · নার্সারি",
+              ],
+              ["📝", "নিবন্ধন অনুযায়ী", "প্রাথমিক · কেন্দ্রীয় · জাতীয়"],
+            ],
+            3,
+          ),
+        ],
+        [
+          "সমবায়",
+          "কৃষি উন্নয়নে সমবায়ের ভূমিকা",
+          C(
+            [
+              ["💵", "সহজ শর্তে মূলধন ও ঋণ"],
+              ["🌾", "উন্নত উপকরণ সরবরাহ"],
+              ["🎓", "প্রশিক্ষণ ও প্রযুক্তি সম্প্রসারণ"],
+              ["🚚", "ন্যায্য মূল্যে বিপণন"],
+              ["💰", "সঞ্চয়ে উৎসাহ"],
+              ["🤝", "ঐক্য ও কর্মসংস্থান"],
+            ],
+            3,
+          ),
+        ],
+        [
+          "বাজারজাতকরণ",
+          "কৃষি পণ্য বাজারজাতকরণ চক্র",
+          ring(
+            "↻<br>চক্র চলতেই<br>থাকে",
+            [
+              ["🌾", "উৎপাদন সমিতি"],
+              ["⚙️", "প্রক্রিয়াকরণ সমিতি"],
+              ["🏪", "বাজারজাতকরণ সমিতি"],
+              ["🛒", "ভোক্তা সমিতি"],
+            ],
+            900,
+            520,
+            300,
+            190,
+            "cyc",
+          ) + "",
+          "cyc",
+        ],
+        [
+          "",
+          "",
+          `<h1 class="a" style="text-align:center;font-size:110px;margin-top:150px">ধন্যবাদ 🌾</h1><p class="big a" style="text-align:center;color:var(--c1);font-size:44px">কৃষি অর্থনীতি ও সমবায়</p><div class="ttl">${Array.from({ length: 30 }, (_, i) => `<span class="crp" style="left:${i * 66 - 10}px;animation-delay:${-i * 0.3}s">🌾</span>`).join("")}</div>`,
+        ],
+      ];
+      const D = document.getElementById("deck"),
+        N = S.length;
+      D.innerHTML =
+        lf +
+        S.map(
+          ([t, h, b]) =>
+            `<section class="s">${t ? `<div class="tag a">${t}</div>` : ""}${h ? `<h2 class="a">${h}</h2>` : ""}<div class="bd">${b}</div></section>`,
+        ).join("");
+      const E = [...D.querySelectorAll(".s")];
+      E.forEach((s) =>
+        s
+          .querySelectorAll(".a")
+          .forEach((e, i) => e.style.setProperty("--i", i)),
+      );
+      const stage = document.getElementById("stage"),
+        dots = document.getElementById("dots"),
+        W = document.getElementById("wipe");
+      dots.innerHTML = E.map((_, i) => `<i data-i="${i}"></i>`).join("");
+      function fit() {
+        const k = Math.min(innerWidth / 1024, innerHeight / 768);
+        K = k;
+        stage.style.width = innerWidth / k + "px";
+        stage.style.height = innerHeight / k + "px";
+        stage.style.transform = `scale(${k})`;
+        if (AFOK) af(E[c]);
+      }
+      function af(s) {
+        const b = s.querySelector(".bd");
+        if (!b) return;
+        b.style.zoom = 1;
+        s.classList.add("m");
+        /* Fit both axes in one pass. Small, repeated zoom decrements left dense
+           slides inconsistent and could still clip when the title was tall. */
+        const z = Math.min(
+          1,
+          b.clientHeight / Math.max(1, b.scrollHeight),
+          b.clientWidth / Math.max(1, b.scrollWidth),
+        );
+        b.style.zoom = Math.max(0.55, z * 0.98);
+        s.classList.remove("m");
+      }
+      addEventListener("resize", fit);
+      fit();
+      function fsOn() {
+        const d = document.documentElement;
+        if (!document.fullscreenElement && d.requestFullscreen)
+          d.requestFullscreen().catch(() => {});
+      }
+      let autoTimer = 0;
+      function startAuto() {
+        clearInterval(autoTimer);
+        autoTimer = setInterval(() => {
+          if (c >= N - 1) {
+            clearInterval(autoTimer);
+            autoTimer = 0;
+            return;
+          }
+          go(c + 1);
+        }, 5000);
+      }
+      function stopAuto() {
+        clearInterval(autoTimer);
+        autoTimer = 0;
+      }
+      function fsT() {
+        document.fullscreenElement ? document.exitFullscreen() : fsOn();
+      }
+      /* hooks */
+      let c = -1,
+        lk = 0,
+        tab = 0,
+        yr = 0,
+        touched = 0,
+        swp = 0;
+      const idx = (k) => S.findIndex((s) => s[3] === k);
+      function rTab(i) {
+        tab = i;
+        const it = TABS[i][2],
+          p = document.getElementById("tp");
+        p.innerHTML = it
+          .map(
+            ([e, t, d], k) =>
+              `<div class="card a" style="--ac:${AC[k % 6]};--m:${it.length > 2 ? 3 : 2};flex:1 1 ${it.length > 2 ? "30%" : "45%"};width:auto;animation:up .6s ${k * 0.12}s both"><b style="--is:76px">${e}</b><h3 style="font-size:42px">${t}</h3><p style="font-size:30px">${d}</p></div>`,
+          )
+          .join("");
+        document
+          .querySelectorAll(".tb")
+          .forEach((b, k) => b.classList.toggle("on", k == i));
+        setTimeout(() => af(E[c]), 30);
+      }
+      function dim(x) {
+        x = Math.max(0, Math.min(100, x));
+        const X = px(x),
+          Y = py(x);
+        mk.setAttribute("cx", X);
+        mk.setAttribute("cy", Y);
+        gx.setAttribute("x1", X);
+        gx.setAttribute("x2", X);
+        gx.setAttribute("y1", Y);
+        gx.setAttribute("y2", 310);
+        gy.setAttribute("x1", 50);
+        gy.setAttribute("x2", X);
+        gy.setAttribute("y1", Y);
+        gy.setAttribute("y2", Y);
+        dv.textContent = bn(Math.round(x));
+        dn.textContent = bn(Math.round(g(x) * 60));
+        const m = (g(Math.min(100, x + 10)) - g(x)) * 60;
+        ds.innerHTML =
+          m >= 6
+            ? '<span style="color:#059669">🚀 আয় দ্রুত বাড়ছে</span>'
+            : m >= 2.5
+              ? '<span style="color:#d97706">📈 ধীরে বাড়ছে</span>'
+              : '<span style="color:#e11d74">🛑 আর বাড়ছে না!</span>';
+        if (+sl.value != Math.round(x)) sl.value = x;
+      }
+      let md = 0;
+      let rotSeq = 0;
+      let rotBusy = false;
+      let pendingRot = null;
+      function rRot(y) {
+        const field = document.getElementById("fd");
+        if (rotBusy) {
+          pendingRot = y;
+          return;
+        }
+        const seq = ++rotSeq;
+        const previousYear = yr;
+        const steps = (y - previousYear + 4) % 4;
+        const animateBoxes = !!field?.dataset.ready && md === 0 && steps > 0;
+        yr = y;
+        document
+          .querySelectorAll(".yb[data-y]")
+          .forEach((b, k) => b.classList.toggle("on", k == y));
+        document
+          .querySelectorAll(".md")
+          .forEach((b) => b.classList.toggle("on", +b.dataset.m == md));
+        // Clockwise around the field: top-left → top-right → bottom-right → bottom-left.
+        const rank = [0, 1, 3, 2];
+        const nextSlot = [1, 3, 0, 2];
+        const cr = (slot) => {
+          const q = CR[md ? 0 : (rank[slot] - y + 4) % 4];
+          return md && y >= 2 ? ["🥀", q[1], q[2]] : q;
+        };
+        const renderBlocks = () => {
+          [...BL].forEach((_, i) => {
+            const b = document.getElementById("b" + i);
+            const slot = +(b.dataset.slot ?? i);
+            const [e, n, col] = cr(slot);
+            b.style.setProperty("--bc", col);
+            b.style.filter = md
+              ? `saturate(${1 - y * 0.28}) brightness(${1 - y * 0.06})`
+              : "";
+            b.innerHTML = `<div class="bl">ব্লক ${BL[slot]}</div><div class="pl">${[0, 1, 2].map((j) => `<span style="animation-delay:${j * 0.12}s,${j * 0.4}s">${e}</span>`).join("")}</div><div class="bn">${n}</div>`;
+            b.classList.remove("sw");
+          });
+          if (field) field.dataset.ready = "1";
+        };
+        const finish = () => {
+          if (seq !== rotSeq) return;
+          renderBlocks();
+          rotBusy = false;
+          const pending = pendingRot;
+          pendingRot = null;
+          if (pending !== null && pending !== yr) rRot(pending);
+        };
+        const rotateStep = (remaining) => {
+          if (seq !== rotSeq) return;
+          if (remaining <= 0) return finish();
+          rotBusy = true;
+          const width = field.clientWidth;
+          const gap = parseFloat(getComputedStyle(field).columnGap) || 0;
+          const pad = parseFloat(getComputedStyle(field).paddingLeft) || 0;
+          const cell = (width - pad * 2 - gap) / 2;
+          BL.forEach((_, i) => {
+            const b = document.getElementById("b" + i);
+            const from = +(b.dataset.slot ?? i);
+            const to = nextSlot[from];
+            const dx = ((to % 2) - (from % 2)) * (cell + gap);
+            const dy =
+              (Math.floor(to / 2) - Math.floor(from / 2)) * (cell + gap);
+            b.style.transition = "none";
+            b.style.transform = "translate(0,0)";
+            b.classList.add("sw");
+            void b.offsetWidth;
+            b.style.transition = "transform 760ms cubic-bezier(.2,.8,.2,1)";
+            b.style.transitionDelay = `${i * 65}ms`;
+            b.style.transform = `translate(${dx}px,${dy}px)`;
+          });
+          setTimeout(() => {
+            if (seq !== rotSeq) return;
+            BL.forEach((_, i) => {
+              const b = document.getElementById("b" + i);
+              const from = +(b.dataset.slot ?? i);
+              const to = nextSlot[from];
+              b.dataset.slot = to;
+              b.style.gridColumn = String((to % 2) + 1);
+              b.style.gridRow = String(Math.floor(to / 2) + 1);
+              b.style.transition = "none";
+              b.style.transitionDelay = "0ms";
+              b.style.transform = "translate(0,0)";
+              b.classList.remove("sw");
+            });
+            void field.offsetWidth;
+            BL.forEach(
+              (_, i) =>
+                (document.getElementById("b" + i).style.transition = ""),
+            );
+            rotateStep(remaining - 1);
+          }, 1000);
+        };
+        if (animateBoxes) rotateStep(steps);
+        else finish();
+        const f = md ? [80, 60, 42, 28][y] : [80, 88, 93, 97][y];
+        fi.style.width = f + "%";
+        fi.style.background =
+          f > 60
+            ? "linear-gradient(90deg,#10b981,#84cc16)"
+            : f > 40
+              ? "#f59e0b"
+              : "#e11d74";
+        fv.textContent = bn(f) + "%" + (md ? " 🔻" : " 🔺");
+        document.getElementById("rw").innerHTML = BL.map((l, i) => {
+          const [e, n] = cr(i);
+          return `<div class="rw" style="font-size:30px">ব্লক ${l} <span style="margin-left:auto">${e} ${n}</span></div>`;
+        }).join("");
+      }
+      let ic = 0,
+        idl = new Set(),
+        cm = 0,
+        cpa = 0,
+        cycB = 0,
+        cycT0 = 0;
+      function inten(n) {
+        ci.value = n;
+        [0, 1, 2].forEach(
+          (i) =>
+            (document.getElementById("r" + i).style.transform =
+              `scaleX(${i < n ? 1 : 0})`),
+        );
+        cc.textContent = bn(n);
+        cp.textContent = bn(n * 100);
+        const a = ic,
+          t0 = performance.now();
+        ic = n * 100;
+        (function f(t) {
+          const p = Math.min(1, (t - t0) / 600);
+          cn.textContent = bn(Math.round(a + (ic - a) * p)) + "%";
+          if (p < 1) requestAnimationFrame(f);
+        })(t0);
+      }
+      function upIdeal() {
+        document
+          .querySelectorAll("#ideal .card")
+          .forEach((x) => x.classList.toggle("ok", idl.has(x)));
+        const n = idl.size;
+        ib.style.width = (n / 6) * 100 + "%";
+        im.textContent = ["🏚️", "🌱", "🌿", "🛖", "🏠", "🏡", "🏞️"][n];
+        it.textContent = bn(n) + "/৬";
+        if (n == 6) burst(innerWidth / 2 / K, innerHeight / 2 / K);
+      }
+      const CALR = [
+        [1, 4, "আউশ", "☀️"],
+        [3, 8, "আমন", "🌧️"],
+        [7, 11, "রবি ফসল", "🥬"],
+        [9, 12, "বোরো", "🌾"],
+      ];
+      function cmo(m) {
+        cm = m;
+        document
+          .querySelectorAll(".cal i")
+          .forEach((i, k) => i.classList.toggle("hot", k == m));
+        document.querySelector(".nw u").style.left =
+          ((m + 0.5) / 12) * 100 + "%";
+        cs.innerHTML = CALR.map(
+          ([a, b, n, e]) =>
+            `<span class="${m + 1 >= a && m + 1 <= b ? "" : "off"}">${e} ${n}</span>`,
+        ).join("");
+      }
+      const HK = {
+        tab: () => rTab(0),
+        dim: () => {
+          touched = 0;
+          swp = performance.now();
+          dim(0);
+          (function f(t) {
+            if (touched || c != idx("dim")) return;
+            const p = Math.min(1, (t - swp) / 5000);
+            dim(100 * p);
+            if (p < 1) requestAnimationFrame(f);
+          })(swp);
+        },
+        rot: () => rRot(0),
+        cnt: () => {
+          ic = 0;
+          inten(0);
+          [1, 2, 3].forEach((n) =>
+            setTimeout(
+              () => {
+                if (c == idx("cnt")) inten(n);
+              },
+              900 * n + 400,
+            ),
+          );
+        },
+        ideal: () => {
+          idl = new Set();
+          upIdeal();
+        },
+        cal: () => cmo(0),
+        cyc: () => {},
+      };
+      setInterval(() => {
+        if (c == idx("rot")) rRot((yr + 1) % 4);
+      }, 3800);
+      setInterval(() => {
+        if (c == idx("cal") && Date.now() > cpa) cmo((cm + 1) % 12);
+      }, 1500);
+      (function loop(t) {
+        if (c == idx("cyc")) {
+          const R = document.querySelector(".cyc"),
+            a = (cycB + (t - cycT0) / 5000) % (2 * Math.PI),
+            cx = 450,
+            cy = 260;
+          let d = R.querySelector(".dot");
+          if (!d) {
+            d = document.createElement("div");
+            d.className = "dot";
+            R.appendChild(d);
+          }
+          d.style.left = cx + 300 * Math.sin(a) + "px";
+          d.style.top = cy - 190 * Math.cos(a) + "px";
+          const h =
+            Math.floor(((a + Math.PI / 4) % (2 * Math.PI)) / (Math.PI / 2)) % 4;
+          R.querySelectorAll(".rn").forEach((n, k) =>
+            n.classList.toggle("hot", k == h),
+          );
+        }
+        requestAnimationFrame(loop);
+      })(0);
+      function go(n) {
+        n = Math.max(0, Math.min(N - 1, n));
+        if (n === c || lk) return;
+        const sw = () => {
+          if (E[c]) E[c].classList.remove("on");
+          c = n;
+          void D.offsetWidth;
+          E[c].classList.add("on", "m");
+          af(E[c]);
+          E[c].classList.remove("m");
+          [...dots.children].forEach(
+            (e, i) => (e.className = i < c ? "d" : i == c ? "cur" : ""),
+          );
+          document.getElementById("n").textContent = bn(c + 1) + " / " + bn(N);
+          const k = S[c][3];
+          if (k) HK[k]();
+        };
+        if (c < 0) {
+          sw();
+          return;
+        }
+        lk = 1;
+        W.classList.remove("run");
+        void W.offsetWidth;
+        W.classList.add("run");
+        setTimeout(sw, 400);
+        setTimeout(() => (lk = 0), 800);
+      }
+      document.addEventListener("click", (e) => {
+        const t = e.target.closest(
+          ".tb,.yb,.card,.tile,.pri div,.cyc .rn,.cal i,#dots i",
+        );
+        if (!t) return;
+        if (t.classList.contains("tb")) rTab(+t.dataset.t);
+        else if (t.classList.contains("yb")) {
+          touched = 1;
+          if (t.dataset.m !== undefined) md = +t.dataset.m;
+          rRot(t.dataset.y !== undefined ? +t.dataset.y : yr);
+        } else if (t.matches("#dots i")) {
+          stopAuto();
+          go(+t.dataset.i);
+        } else if (t.matches(".cal i")) {
+          cpa = Date.now() + 7000;
+          cmo(+t.dataset.m);
+        } else if (t.matches(".cyc .rn")) {
+          cycB =
+            ([...t.parentNode.querySelectorAll(".rn")].indexOf(t) * Math.PI) /
+            2;
+          cycT0 = performance.now();
+        } else {
+          if (t.closest("#ideal") && t.classList.contains("card")) {
+            idl.has(t) ? idl.delete(t) : idl.add(t);
+            upIdeal();
+          }
+          t.classList.remove("pop");
+          void t.offsetWidth;
+          t.classList.add("pop");
+          setTimeout(() => t.classList.remove("pop"), 600);
+        }
+      });
+      document.addEventListener("input", (e) => {
+        if (e.target.id == "sl") {
+          touched = 1;
+          dim(+e.target.value);
+        } else if (e.target.id == "ci") inten(+e.target.value);
+      });
+      pv.onclick = () => {
+        stopAuto();
+        go(c - 1);
+      };
+      nx.onclick = () => {
+        stopAuto();
+        go(c + 1);
+      };
+      fs.onclick = fsT;
+      addEventListener("keydown", (e) => {
+        if (
+          ["ArrowRight", "ArrowDown", " ", "PageDown", "Enter"].includes(e.key)
+        ) {
+          e.preventDefault();
+          stopAuto();
+          go(c + 1);
+        } else if (["ArrowLeft", "ArrowUp", "PageUp"].includes(e.key)) {
+          stopAuto();
+          go(c - 1);
+        } else if (e.key == "f" || e.key == "F") fsT();
+        else if (e.key == "Home") {
+          stopAuto();
+          go(0);
+        } else if (e.key == "End") {
+          stopAuto();
+          go(N - 1);
+        }
+      });
+      let x0;
+      addEventListener("touchstart", (e) => (x0 = e.touches[0].clientX));
+      addEventListener("touchend", (e) => {
+        const d = e.changedTouches[0].clientX - x0;
+        if (Math.abs(d) > 60) {
+          stopAuto();
+          go(c + (d < 0 ? 1 : -1));
+        }
+      });
+      addEventListener("pointerdown", fsOn, { once: true });
+      function burst(x, y) {
+        const em = ["🌾", "✨", "🍃", "🌱", "🌼"];
+        for (let i = 0; i < 9; i++) {
+          const s = document.createElement("span");
+          s.textContent = em[i % 5];
+          s.style.cssText = `position:absolute;left:${x}px;top:${y}px;font-size:${20 + Math.random() * 22}px;z-index:30;pointer-events:none`;
+          stage.appendChild(s);
+          const a = (Math.PI * 2 * i) / 9 + Math.random() * 0.5,
+            d = 70 + Math.random() * 90;
+          s.animate(
+            [
+              { transform: "translate(-50%,-50%) scale(.4)", opacity: 1 },
+              {
+                transform: `translate(${Math.cos(a) * d - 12}px,${Math.sin(a) * d - 52}px) rotate(${Math.random() * 360}deg) scale(1.2)`,
+                opacity: 0,
+              },
+            ],
+            { duration: 900, easing: "cubic-bezier(.2,.8,.3,1)" },
+          ).onfinish = () => s.remove();
+        }
+      }
+      addEventListener("pointerdown", (e) => {
+        if (e.target.closest && !e.target.closest("#hud"))
+          burst(e.clientX / K, e.clientY / K);
+      });
+      document.addEventListener("pointermove", (e) => {
+        const t = e.target.closest ? e.target.closest(".card") : null;
+        document.querySelectorAll(".card.tt").forEach((x) => {
+          if (x !== t) {
+            x.classList.remove("tt");
+            x.style.removeProperty("--rx");
+            x.style.removeProperty("--ry");
+          }
+        });
+        if (!t) return;
+        const r = t.getBoundingClientRect();
+        t.classList.add("tt");
+        t.style.setProperty(
+          "--rx",
+          (0.5 - (e.clientY - r.top) / r.height) * 14 + "deg",
+        );
+        t.style.setProperty(
+          "--ry",
+          ((e.clientX - r.left) / r.width - 0.5) * 14 + "deg",
+        );
+      });
+      AFOK = 1;
+      go(0);
+    </script>
+
+    <style>
+      /* ===== 1. RESPONSIVE FIXES ===== */
+      /* content taller than the slide used to spill UPWARD over the title; "safe" centering stops that
+   so the auto-fit (af) can detect the overflow and shrink it */
+      .bd {
+        justify-content: safe center;
+      }
+      @supports not (justify-content: safe center) {
+        .bd {
+          justify-content: flex-start;
+        }
+        .bd > :first-child {
+          margin-top: auto;
+        }
+        .bd > :last-child {
+          margin-bottom: auto;
+        }
+      }
+      .bd {
+        gap: 12px;
+      }
+      .mt,
+      .hint {
+        flex: none;
+      }
+      .two > * {
+        min-width: 0;
+      }
+      /* cards size their icon/text from their OWN box, so they never overflow into the meter/hint */
+      .card {
+        container-type: size;
+        min-height: 96px;
+        overflow: hidden;
+      }
+      .card b {
+        font-size: min(var(--is), 30cqh);
+      }
+      .card h3 {
+        font-size: min(var(--hs), 18cqh);
+      }
+      .card p,
+      .card li {
+        font-size: min(var(--ps), 11cqh);
+      }
+      .tp .card b {
+        font-size: min(76px, 30cqh) !important;
+      }
+      .tp .card h3 {
+        font-size: min(42px, 17cqh) !important;
+      }
+      .tp .card p {
+        font-size: min(30px, 11cqh) !important;
+      }
+      /* crop calendar: equal month columns, labels can no longer push bars out of line */
+      .cal {
+        grid-template-columns: minmax(110px, 130px) repeat(12, minmax(0, 1fr));
+      }
+      .cal i {
+        font-size: 17px;
+        white-space: nowrap;
+        overflow: hidden;
+        padding: 5px 0;
+        letter-spacing: -0.3px;
+      }
+      .cal > span {
+        white-space: nowrap;
+      }
+      /* crop rotation: flexible columns, square-ish field, emojis sized from each block */
+      .two:has(#fd) {
+        grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr) !important;
+      }
+      #fd {
+        height: min(100%, 430px) !important;
+        width: min(100%, 430px);
+        aspect-ratio: 1/1;
+        max-height: calc(100% - 12px);
+        justify-self: center;
+      }
+      .bk {
+        container-type: size;
+        min-width: 0;
+        overflow: hidden;
+      }
+      .bk .pl {
+        font-size: min(62px, 21cqw, 32cqh);
+      }
+      .bk .bl {
+        font-size: min(26px, 10cqh);
+      }
+      .bk .bn {
+        font-size: min(42px, 17cqh);
+      }
+      .two:has(#fd) .a > div[style*="display:flex"] {
+        flex-wrap: wrap;
+      }
+      .yb {
+        white-space: nowrap;
+      }
+
+      /* ===== 2. GLASSMORPHISM ===== */
+      .panel,
+      .cal,
+      .tile,
+      .rn,
+      #hud {
+        background: rgba(255, 255, 255, 0.42);
+        -webkit-backdrop-filter: blur(18px) saturate(1.7);
+        backdrop-filter: blur(18px) saturate(1.7);
+      }
+      .panel,
+      .cal {
+        border: 1px solid rgba(255, 255, 255, 0.8);
+        box-shadow:
+          0 18px 44px rgba(40, 60, 140, 0.16),
+          inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      }
+      #fx {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        overflow: hidden;
+      }
+      .bb {
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(55px);
+        opacity: 0.6;
+        animation: fl 12s ease-in-out infinite alternate;
+      }
+      .b1 {
+        width: 360px;
+        height: 360px;
+        background: #818cf8;
+        left: 6%;
+        top: 12%;
+      }
+      .b2 {
+        width: 320px;
+        height: 320px;
+        background: #2dd4bf;
+        right: 4%;
+        top: 40%;
+        animation-delay: -4s;
+      }
+      .b3 {
+        width: 280px;
+        height: 280px;
+        background: #f472b6;
+        left: 38%;
+        bottom: -6%;
+        animation-delay: -8s;
+      }
+      .bu {
+        position: absolute;
+        bottom: -50px;
+        width: var(--s);
+        height: var(--s);
+        border-radius: 50%;
+        background: radial-gradient(
+          circle at 30% 30%,
+          rgba(255, 255, 255, 0.95),
+          rgba(255, 255, 255, 0.08)
+        );
+        border: 1px solid rgba(255, 255, 255, 0.7);
+        animation: rise var(--d) linear var(--dl) infinite;
+      }
+      @keyframes rise {
+        to {
+          transform: translate(40px, -1500px);
+        }
+      }
+      .sp {
+        position: absolute;
+        font-size: 22px;
+        animation: tw 2.6s ease-in-out infinite;
+      }
+      @keyframes tw {
+        50% {
+          opacity: 0.1;
+          transform: scale(0.4) rotate(90deg);
+        }
+      }
+
+      /* ===== 3. SIX DIFFERENT CARD STYLES (one per slide, cycles) ===== */
+      .card {
+        --g: color-mix(in srgb, var(--ac) 35%, transparent);
+      }
+      [data-v="0"] .card {
+        background: linear-gradient(
+          160deg,
+          rgba(255, 255, 255, 0.75),
+          rgba(255, 255, 255, 0.3)
+        );
+        -webkit-backdrop-filter: blur(16px) saturate(1.6);
+        backdrop-filter: blur(16px) saturate(1.6);
+        border: 1px solid rgba(255, 255, 255, 0.85);
+        border-top: 7px solid var(--ac);
+      }
+      [data-v="1"] .card {
+        background: rgba(255, 255, 255, 0.28);
+        -webkit-backdrop-filter: blur(14px);
+        backdrop-filter: blur(14px);
+        border: 3px solid var(--ac);
+        border-radius: 34px;
+        box-shadow:
+          0 0 0 5px color-mix(in srgb, var(--ac) 14%, transparent),
+          0 0 30px var(--g),
+          inset 0 0 30px rgba(255, 255, 255, 0.6);
+      }
+      [data-v="2"] .card {
+        background: linear-gradient(
+          145deg,
+          var(--ac),
+          color-mix(in srgb, var(--ac) 45%, #fff)
+        );
+        border: 0;
+        border-radius: 40px 40px 40px 8px;
+        box-shadow: 0 18px 40px var(--g);
+      }
+      [data-v="2"] .card h3,
+      [data-v="4"] .card h3 {
+        color: #fff;
+      }
+      [data-v="2"] .card p,
+      [data-v="4"] .card p {
+        color: rgba(255, 255, 255, 0.88);
+      }
+      [data-v="2"] .card b {
+        background: rgba(255, 255, 255, 0.28);
+      }
+      [data-v="2"] .card li {
+        background: rgba(255, 255, 255, 0.25);
+        color: #fff;
+      }
+      [data-v="3"] .card {
+        background: linear-gradient(
+          100deg,
+          rgba(255, 255, 255, 0.8),
+          rgba(255, 255, 255, 0.35)
+        );
+        -webkit-backdrop-filter: blur(12px);
+        backdrop-filter: blur(12px);
+        border: 0;
+        border-left: 12px solid var(--ac);
+        border-radius: 10px 44px 44px 10px;
+        align-items: flex-start;
+        text-align: left;
+        padding-left: 28px;
+      }
+      [data-v="3"] .card ul {
+        justify-content: flex-start;
+      }
+      [data-v="4"] .card {
+        background: rgba(15, 27, 61, 0.72);
+        -webkit-backdrop-filter: blur(16px);
+        backdrop-filter: blur(16px);
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        border-radius: 28px;
+        box-shadow:
+          0 0 36px var(--g),
+          inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      }
+      [data-v="4"] .card b {
+        background: rgba(255, 255, 255, 0.14);
+      }
+      [data-v="4"] .card li {
+        background: rgba(255, 255, 255, 0.15);
+        color: #fff;
+      }
+      [data-v="5"] .card {
+        background: #fff;
+        border: 3px solid #0f1b3d;
+        border-radius: 16px;
+        box-shadow: 8px 8px 0 var(--ac);
+      }
+      .card.ok {
+        background: #ecfdf5 !important;
+        border-color: #10b981 !important;
+      }
+      .card.ok h3 {
+        color: #047857 !important;
+      }
+      .card.ok p {
+        color: #065f46 !important;
+      }
+      /* cursor spotlight + shine */
+      .card::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        background: radial-gradient(
+          240px circle at var(--mx, 50%) var(--my, 50%),
+          rgba(255, 255, 255, 0.6),
+          transparent 62%
+        );
+        opacity: 0;
+        transition: opacity 0.3s;
+        pointer-events: none;
+      }
+      .card:hover::before {
+        opacity: 1;
+      }
+      .card b {
+        animation:
+          bob 3.4s ease-in-out infinite,
+          halo 3s ease-out infinite;
+      }
+      @keyframes halo {
+        0% {
+          box-shadow: 0 0 0 0 var(--g);
+        }
+        70%,
+        100% {
+          box-shadow: 0 0 0 22px transparent;
+        }
+      }
+
+      /* ===== 4. INTRO + EXIT ANIMATIONS (5 styles, rotate per slide) ===== */
+      @keyframes up {
+        from {
+          opacity: 0;
+          transform: translateY(40px) scale(0.9);
+        }
+        to {
+          opacity: 1;
+        }
+      }
+      @keyframes inL {
+        from {
+          opacity: 0;
+          transform: translateX(-100px) skewX(10deg);
+        }
+        to {
+          opacity: 1;
+        }
+      }
+      @keyframes inR {
+        from {
+          opacity: 0;
+          transform: translateX(100px) skewX(-10deg);
+        }
+        to {
+          opacity: 1;
+        }
+      }
+      @keyframes inZ {
+        from {
+          opacity: 0;
+          transform: scale(0.25) rotate(-14deg);
+        }
+        to {
+          opacity: 1;
+        }
+      }
+      @keyframes inF {
+        from {
+          opacity: 0;
+          transform: perspective(600px) rotateX(-85deg) translateY(30px);
+        }
+        to {
+          opacity: 1;
+        }
+      }
+      @keyframes inB {
+        from {
+          opacity: 0;
+          filter: blur(18px);
+          transform: translateY(-40px) scale(1.2);
+        }
+        to {
+          opacity: 1;
+        }
+      }
+      .s[data-fx="1"].on .a {
+        animation-name: inL;
+      }
+      .s[data-fx="2"].on .a {
+        animation-name: inR;
+      }
+      .s[data-fx="3"].on .a {
+        animation-name: inZ;
+      }
+      .s[data-fx="4"].on .a {
+        animation-name: inF;
+      }
+      .s[data-fx="0"].on .a:nth-child(3n) {
+        animation-name: inB;
+      }
+      @keyframes xo0 {
+        to {
+          opacity: 0;
+          transform: translateY(-40px) scale(0.88);
+        }
+      }
+      @keyframes xo1 {
+        to {
+          opacity: 0;
+          transform: translateX(-140px) rotate(-6deg);
+        }
+      }
+      @keyframes xo2 {
+        to {
+          opacity: 0;
+          transform: translateX(140px) rotate(6deg);
+        }
+      }
+      @keyframes xo3 {
+        to {
+          opacity: 0;
+          transform: scale(0.2) rotate(18deg);
+        }
+      }
+      @keyframes xo4 {
+        to {
+          opacity: 0;
+          transform: perspective(600px) rotateX(85deg) translateY(40px);
+        }
+      }
+      .s.out .a,
+      .s.out .bar {
+        animation: xo0 0.38s cubic-bezier(0.5, 0, 0.8, 0.4) forwards !important;
+        animation-delay: calc(var(--i, 0) * 0.02s) !important;
+      }
+      .s[data-fx="1"].out .a {
+        animation-name: xo1 !important;
+      }
+      .s[data-fx="2"].out .a {
+        animation-name: xo2 !important;
+      }
+      .s[data-fx="3"].out .a {
+        animation-name: xo3 !important;
+      }
+      .s[data-fx="4"].out .a {
+        animation-name: xo4 !important;
+      }
+      .s.on .a.done {
+        animation: none;
+        opacity: 1;
+      }
+      .s.out .bar {
+        animation-name: xo3 !important;
+      }
+
+      /* ===== 5. MORE MOTION GRAPHICS ===== */
+      .tag {
+        position: relative;
+        overflow: hidden;
+      }
+      .tag::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          110deg,
+          transparent 30%,
+          rgba(255, 255, 255, 0.6) 50%,
+          transparent 70%
+        );
+        transform: translateX(-130%);
+        animation: shn 3.5s ease-in-out infinite;
+      }
+      @keyframes shn {
+        60%,
+        100% {
+          transform: translateX(130%);
+        }
+      }
+      .ring .ct::before,
+      .ring .ct::after {
+        content: "";
+        position: absolute;
+        inset: -12px;
+        border-radius: 50%;
+        border: 3px solid rgba(79, 70, 229, 0.45);
+        animation: pls 2.6s ease-out infinite;
+      }
+      .ring .ct::after {
+        animation-delay: 1.3s;
+      }
+      @keyframes pls {
+        to {
+          transform: scale(1.7);
+          opacity: 0;
+        }
+      }
+      .tile b,
+      .fm {
+        filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.18));
+      }
+      .crp,
+      .sun,
+      .trc {
+        pointer-events: auto;
+        cursor: pointer;
+      }
+      h2 {
+        background: linear-gradient(90deg, #0f1b3d 60%, #4f46e5);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+      .s.on h2 {
+        animation: hs 5s ease-in-out infinite alternate;
+        background-size: 160% 100%;
+      }
+      @keyframes hs {
+        to {
+          background-position: 100% 0;
+        }
+      }
+
+      /* ===== 6. MORE INTERACTIVITY ===== */
+      .tb,
+      .yb,
+      .go,
+      .pri div {
+        position: relative;
+        overflow: hidden;
+      }
+      .rip {
+        position: absolute;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.6);
+        transform: scale(0);
+        animation: rp 0.7s ease-out forwards;
+        pointer-events: none;
+        z-index: 2;
+      }
+      @keyframes rp {
+        to {
+          transform: scale(1);
+          opacity: 0;
+        }
+      }
+      .tile,
+      .fm,
+      .rn {
+        cursor: pointer;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .bu,
+        .bb,
+        .sp {
+          animation: none;
+        }
+      }
+    </style>
+    <script>
+      (function () {
+        /* tofu fix: 🫘 is not in older emoji fonts (blank boxes in your 3rd screenshot) */
+        CR[1][0] = "🥜";
+
+        /* per-slide animation style + card style */
+        E.forEach((s, i) => {
+          s.dataset.fx = i % 5;
+          s.querySelectorAll(".g,.tp").forEach((g) => (g.dataset.v = i % 6));
+        });
+
+        /* glass backdrop: blobs, bubbles, sparkles live inside the stage so the blur has colour to refract */
+        const fx = document.createElement("div");
+        fx.id = "fx";
+        fx.innerHTML =
+          '<i class="bb b1"></i><i class="bb b2"></i><i class="bb b3"></i>' +
+          Array.from(
+            { length: 16 },
+            (_, i) =>
+              `<span class="bu" style="left:${i * 6.2 + Math.random() * 4}%;--s:${10 + Math.random() * 28}px;--d:${10 + Math.random() * 10}s;--dl:${-Math.random() * 16}s"></span>`,
+          ).join("") +
+          Array.from(
+            { length: 8 },
+            (_, i) =>
+              `<span class="sp" style="left:${8 + i * 12}%;top:${10 + ((i * 37) % 75)}%;animation-delay:${-i * 0.7}s">✨</span>`,
+          ).join("");
+        stage.insertBefore(fx, stage.firstChild);
+
+        /* exit animation wrapper around go() */
+        const _go = go;
+        go = function (n) {
+          const m = Math.max(0, Math.min(N - 1, n));
+          if (c >= 0 && m !== c && !lk) {
+            const o = E[c];
+            o.classList.add("out");
+            setTimeout(() => o.classList.remove("out"), 460);
+            E[m]
+              .querySelectorAll(".done")
+              .forEach((x) => x.classList.remove("done"));
+          }
+          _go(n);
+          setTimeout(() => {
+            if (E[c]) af(E[c]);
+          }, 90);
+        };
+
+        /* refit once the Bengali web font has really loaded */
+        if (document.fonts)
+          document.fonts.ready.then(() => {
+            if (c >= 0) af(E[c]);
+          });
+
+        /* mark finished intros so hover-tilt and click "pop" never replay the entrance */
+        document.addEventListener("animationend", (e) => {
+          const t = e.target;
+          if (
+            t.classList &&
+            t.classList.contains("a") &&
+            /^(in|up)/.test(e.animationName)
+          )
+            t.classList.add("done");
+        });
+
+        /* spotlight on cards + parallax glass blobs */
+        document.addEventListener("pointermove", (e) => {
+          const t = e.target.closest && e.target.closest(".card");
+          if (t) {
+            const r = t.getBoundingClientRect();
+            t.style.setProperty(
+              "--mx",
+              ((e.clientX - r.left) / r.width) * 100 + "%",
+            );
+            t.style.setProperty(
+              "--my",
+              ((e.clientY - r.top) / r.height) * 100 + "%",
+            );
+          }
+          const dx = e.clientX / innerWidth - 0.5,
+            dy = e.clientY / innerHeight - 0.5;
+          fx.querySelectorAll(".bb").forEach(
+            (b, i) =>
+              (b.style.translate = `${dx * (40 + i * 30)}px ${dy * (40 + i * 30)}px`),
+          );
+        });
+
+        /* ripple on every tappable thing */
+        document.addEventListener("pointerdown", (e) => {
+          const t =
+            e.target.closest && e.target.closest(".card,.tb,.yb,.go,.pri div");
+          if (!t) return;
+          const r = t.getBoundingClientRect(),
+            d = (Math.max(r.width, r.height) * 2) / K,
+            s = document.createElement("span");
+          s.className = "rip";
+          s.style.cssText = `width:${d}px;height:${d}px;left:${(e.clientX - r.left) / K - d / 2}px;top:${(e.clientY - r.top) / K - d / 2}px`;
+          t.appendChild(s);
+          setTimeout(() => s.remove(), 700);
+        });
+
+        /* title slide toys: tap the sun, tractor or crops */
+        document.addEventListener("click", (e) => {
+          const t = e.target.closest && e.target.closest(".crp,.sun,.trc");
+          if (!t) return;
+          t.animate(
+            [
+              { translate: "0 0" },
+              { translate: "0 -90px", rotate: "25deg", scale: 1.5 },
+              { translate: "0 0" },
+            ],
+            { duration: 650, easing: "cubic-bezier(.3,1.6,.5,1)" },
+          );
+        });
+      })();
+    </script>
+    <style>
+      /* Classroom contrast: cards and reading panels must stay solid enough
+         to read over the decorative background from the back of a room. */
+      :root {
+        --bg: #f1f6ff;
+        --fg: #10213f;
+        --mu: #344563;
+        --c1: #168b75;
+        --c2: #5a50dc;
+        --c3: #d83f7d;
+        --c4: #e69a2e;
+      }
+      body::before {
+        opacity: 0.3;
+      }
+      h1,
+      h2 {
+        line-height: 1.42;
+        padding-top: 0.14em;
+        overflow: visible;
+      }
+      h2 {
+        background: linear-gradient(90deg, #304b87 60%, #655de9);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+      .tag {
+        color: #29395f;
+        background: linear-gradient(90deg, #e5e9ff, #d8f7ec);
+        border: 1px solid #cbd5ff;
+        box-shadow: 0 6px 16px rgba(79, 70, 229, 0.12);
+      }
+      .tb.on,
+      .yb.on {
+        color: #29395f;
+        background: linear-gradient(120deg, #e6eaff, #d5f5e8);
+        border-color: #bdcafa;
+        box-shadow: 0 8px 20px rgba(79, 70, 229, 0.14);
+      }
+      .go {
+        color: #27365a;
+        background: linear-gradient(100deg, #dcdfff, #f7d4e5);
+        border: 2px solid rgba(255, 255, 255, 0.95);
+        box-shadow: 0 12px 26px rgba(79, 70, 229, 0.18);
+      }
+      .ring .ct {
+        color: #26375e;
+        background: linear-gradient(135deg, #e5e9ff, #c9f1e2);
+        box-shadow: 0 14px 30px rgba(79, 70, 229, 0.16);
+      }
+      .tile {
+        border-bottom-color: #efbd65;
+      }
+      #wipe {
+        background: linear-gradient(100deg, #aca7ff, #8de0ca 60%, #f5a4c7);
+      }
+      .cover-copy h1 {
+        line-height: 1.32;
+        background: linear-gradient(
+          100deg,
+          #c89423 0%,
+          #f5cf60 34%,
+          #fff0a1 58%,
+          #efcf66 82%,
+          #b5bf72 100%
+        );
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        filter: drop-shadow(0 5px 4px rgba(83, 57, 0, 0.48));
+      }
+      .panel,
+      .cal,
+      .tile,
+      .rn,
+      #hud {
+        background: rgba(255, 255, 255, 0.96);
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+      }
+      .card,
+      [data-v] .card {
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+      }
+      [data-v="0"] .card,
+      [data-v="1"] .card,
+      [data-v="3"] .card,
+      [data-v="5"] .card {
+        background: #fff;
+      }
+      [data-v="2"] .card {
+        background: linear-gradient(
+          145deg,
+          #fff,
+          color-mix(in srgb, var(--ac) 16%, #fff)
+        );
+        border: 2px solid color-mix(in srgb, var(--ac) 55%, #fff);
+        box-shadow: 0 12px 30px color-mix(in srgb, var(--ac) 14%, transparent);
+      }
+      [data-v="4"] .card {
+        background: linear-gradient(145deg, #fff, #eaf0ff);
+        border: 2px solid #c8d5ff;
+        box-shadow: 0 12px 30px rgba(70, 90, 160, 0.12);
+      }
+      [data-v="2"] .card h3,
+      [data-v="4"] .card h3 {
+        color: var(--ac);
+      }
+      [data-v="2"] .card p,
+      [data-v="4"] .card p {
+        color: var(--mu);
+      }
+      [data-v="2"] .card b,
+      [data-v="4"] .card b {
+        background: color-mix(in srgb, var(--ac) 18%, #fff);
+      }
+      [data-v="2"] .card li,
+      [data-v="4"] .card li {
+        background: color-mix(in srgb, var(--ac) 14%, #fff);
+        color: var(--fg);
+      }
+      [data-v="5"] .card {
+        border: 2px solid #cfdbf6;
+        box-shadow: 7px 7px 0 color-mix(in srgb, var(--ac) 48%, #fff);
+      }
+      .field {
+        background: #f4bd55;
+        box-shadow:
+          0 18px 40px rgba(160, 108, 19, 0.18),
+          inset 0 0 0 5px #f9d77f;
+      }
+      /* Slide 13 has six cards in two rows. Keep the card with two wrapped
+         category labels inside its own height instead of clipping its bottom. */
+      #deck > .s:nth-of-type(13) .g {
+        gap: 12px;
+      }
+      #deck > .s:nth-of-type(13) .card {
+        min-height: 0;
+        padding: 6px 10px;
+      }
+      #deck > .s:nth-of-type(13) .card:last-child b {
+        width: 1.2em;
+        height: 1.2em;
+        margin-bottom: 5px;
+        font-size: 72px !important;
+      }
+      #deck > .s:nth-of-type(13) .card:last-child h3 {
+        font-size: 42px !important;
+        line-height: 1.2;
+      }
+      #deck > .s:nth-of-type(13) .card:last-child ul {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        justify-items: center;
+        gap: 6px;
+        width: 100%;
+        margin-top: 7px;
+      }
+      #deck > .s:nth-of-type(13) .card:last-child li {
+        width: max-content;
+        max-width: 100%;
+        padding: 2px 10px;
+        font-size: 24px !important;
+        line-height: 1.2;
+        white-space: nowrap;
+      }
+      #deck > .s:nth-of-type(16) .card {
+        min-height: 0;
+        padding: 8px 12px;
+      }
+      #deck > .s:nth-of-type(16) .card b {
+        width: 1.15em;
+        height: 1.15em;
+        margin-bottom: 18px;
+        font-size: 60px !important;
+      }
+      #deck > .s:nth-of-type(16) .card h3 {
+        font-size: 30px !important;
+        line-height: 1.2;
+      }
+      #deck > .s:nth-of-type(18) .card {
+        min-height: 0;
+        padding: 8px 14px;
+      }
+      #deck > .s:nth-of-type(18) .card b {
+        width: 1.2em;
+        height: 1.2em;
+        margin-bottom: 5px;
+        font-size: 68px !important;
+      }
+      #deck > .s:nth-of-type(18) .card h3 {
+        font-size: 36px !important;
+        line-height: 1.18;
+      }
+      #deck > .s:nth-of-type(18) .card ul {
+        gap: 5px;
+        margin-top: 6px;
+      }
+      #deck > .s:nth-of-type(18) .card li {
+        padding: 2px 10px;
+        font-size: 24px !important;
+        line-height: 1.15;
+      }
+      #deck > .s:nth-of-type(20) .card {
+        min-height: 0;
+        padding: 8px 12px;
+      }
+      #deck > .s:nth-of-type(20) .card b {
+        width: 1.15em;
+        height: 1.15em;
+        margin-bottom: 12px;
+        font-size: 60px !important;
+      }
+      #deck > .s:nth-of-type(20) .card h3 {
+        font-size: 30px !important;
+        line-height: 1.2;
+      }
+      #deck > .s:nth-of-type(12) .bd {
+        gap: 7px;
+        margin-top: 4px;
+      }
+      #deck > .s:nth-of-type(12) .bd > .big {
+        font-size: 34px;
+        line-height: 1.25;
+      }
+      #deck > .s:nth-of-type(12) .cal {
+        gap: 4px 3px;
+        padding: 10px 12px;
+        grid-template-columns: minmax(90px, 115px) repeat(12, minmax(0, 1fr));
+      }
+      #deck > .s:nth-of-type(12) .cal .bar {
+        height: 58px;
+        font-size: 32px;
+      }
+      #deck > .s:nth-of-type(12) #cs {
+        gap: 8px;
+        flex: 0 0 auto;
+      }
+      #deck > .s:nth-of-type(12) #cs span {
+        padding: 3px 16px;
+        border-width: 2px;
+        font-size: 28px;
+      }
+      .card p,
+      .rw,
+      .panel,
+      .cal {
+        color: var(--fg);
+      }
+      .s {
+        padding-bottom: 68px;
+      }
+      .cover-layout {
+        position: relative;
+        z-index: 1;
+        width: 100%;
+        display: grid;
+        grid-template-columns: minmax(0, 1.12fr) minmax(360px, 0.88fr);
+        align-items: center;
+        gap: 52px;
+        padding: 18px 12px 34px;
+      }
+      .cover-layout ~ .ttl {
+        opacity: 0.72;
+      }
+      .cover-copy {
+        position: relative;
+        z-index: 1;
+      }
+      .cover-kicker {
+        display: inline-flex;
+        align-items: center;
+        padding: 8px 20px;
+        margin-bottom: 14px;
+        border-radius: 999px;
+        background: #e6fff4;
+        border: 2px solid #9be8cb;
+        color: #006b58;
+        font-size: 26px;
+        font-weight: 700;
+        box-shadow: 0 8px 22px rgba(0, 107, 88, 0.12);
+      }
+      .cover-copy h1 {
+        margin: 0;
+        font-size: clamp(84px, 5.63vw, 108px);
+        line-height: 1.18;
+        letter-spacing: -2px;
+      }
+      .cover-subtitle {
+        margin: 12px 0 20px;
+        color: #007f73;
+        font-size: 42px;
+        line-height: 1.25;
+        font-weight: 700;
+      }
+      .cover-copy .go {
+        animation: none;
+      }
+      .instructor-card {
+        position: relative;
+        z-index: 1;
+        overflow: hidden;
+        padding: 30px 34px 32px;
+        border-radius: 32px;
+        border: 2px solid rgba(255, 255, 255, 0.95);
+        background: linear-gradient(
+          150deg,
+          rgba(255, 255, 255, 0.98),
+          rgba(239, 255, 249, 0.96)
+        );
+        box-shadow:
+          0 22px 55px rgba(38, 55, 118, 0.2),
+          inset 0 1px 0 #fff;
+      }
+      .instructor-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 11px;
+        background: linear-gradient(90deg, #4438ca, #c2185b, #00a87e);
+      }
+      .teacher-mark {
+        display: grid;
+        place-items: center;
+        width: 76px;
+        height: 76px;
+        margin: 0 0 12px;
+        border-radius: 24px;
+        background: linear-gradient(135deg, #e0e7ff, #d1fae5);
+        font-size: 44px;
+      }
+      .teacher-label {
+        color: #007f73;
+        font-size: 30px;
+        font-weight: 700;
+      }
+      .instructor-card h3 {
+        margin-top: 2px;
+        color: #172554;
+        font-size: 42px;
+        line-height: 1.25;
+      }
+      .teacher-role {
+        margin-top: 8px;
+        color: #394968;
+        font-size: 30px;
+        line-height: 1.4;
+        font-weight: 600;
+      }
+      .teacher-rule {
+        height: 3px;
+        margin: 17px 0 14px;
+        border-radius: 3px;
+        background: linear-gradient(90deg, #cbd5ff, #b7f2db, transparent);
+      }
+      .teacher-degree {
+        color: #344563;
+        font-size: 28px;
+        line-height: 1.5;
+        font-weight: 600;
+      }
+      #hud {
+        height: 58px;
+        border-top: 2px solid #cbd6ee;
+      }
+      #dots i {
+        min-height: 10px;
+      }
+      @media (max-width: 700px) {
+        html,
+        body {
+          overflow: hidden;
+          touch-action: pan-y;
+        }
+        .s {
+          padding: 14px 18px 64px;
+        }
+        .cover-layout {
+          grid-template-columns: 1fr;
+          gap: 22px;
+          padding: 8px 0 26px;
+        }
+        .cover-copy h1 {
+          font-size: clamp(108px, 28vw, 154px);
+          line-height: 1.32;
+          padding-top: 0.14em;
+          letter-spacing: 0;
+        }
+        .cover-kicker {
+          font-size: 40px;
+        }
+        .cover-subtitle {
+          font-size: 58px;
+          margin: 8px 0 14px;
+        }
+        .cover-copy .go {
+          font-size: 54px;
+        }
+        .instructor-card {
+          padding: 24px 28px 26px;
+          border-radius: 26px;
+        }
+        .teacher-label,
+        .teacher-role {
+          font-size: 46px;
+        }
+        .instructor-card h3 {
+          font-size: 56px;
+        }
+        .teacher-degree {
+          font-size: 43px;
+        }
+        h1 {
+          font-size: clamp(132px, 36vw, 190px);
+          line-height: 1.42;
+        }
+        h2 {
+          font-size: clamp(88px, 24vw, 128px);
+          line-height: 1.42;
+        }
+        .big,
+        blockquote {
+          font-size: clamp(58px, 16vw, 84px);
+          line-height: 1.35;
+        }
+        .two,
+        .tabs {
+          grid-template-columns: minmax(0, 1fr) !important;
+          gap: 12px;
+          overflow-y: auto;
+          align-content: start;
+        }
+        .tabs {
+          grid-template-columns: 1fr !important;
+        }
+        .tl {
+          flex-direction: row;
+          flex-wrap: wrap;
+        }
+        .tb {
+          font-size: 24px;
+          padding: 6px 10px;
+        }
+        .g {
+          align-content: start;
+          overflow-y: auto;
+        }
+        .card {
+          min-width: min(100%, 260px);
+          min-height: 112px;
+        }
+        .cal {
+          overflow-x: auto;
+        }
+        .ring {
+          max-width: 100%;
+        }
+        .pri {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        #hud {
+          gap: 7px;
+          padding: 0 8px;
+          height: 52px;
+        }
+        #hud button {
+          width: 34px;
+          height: 34px;
+          flex: 0 0 34px;
+        }
+        #n {
+          min-width: 48px;
+          font-size: 16px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          scroll-behavior: auto !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+    </style>
+  </body>
+</html>
