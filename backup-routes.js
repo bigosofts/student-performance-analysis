@@ -453,10 +453,14 @@ module.exports = function registerBackupRoutes(
         const stamp = date.toISOString().replace(/[:.]/g, "-");
         const fileName = `agri-resources-backup-${stamp}-${safeName(originName)}.zip`;
         updateJob(job, { phase: "Compressing uploads", progress: 3 });
-        const archiver = (await import("archiver")).default;
+        const archiverMod = await import("archiver");
+        const zipOptions = { zlib: { level: 5 } };
         await new Promise((resolve, reject) => {
           const output = fs.createWriteStream(archivePath, { mode: 0o600 });
-          const zip = archiver("zip", { zlib: { level: 5 } });
+          const zip =
+            typeof archiverMod.default === "function"
+              ? archiverMod.default("zip", zipOptions)
+              : new archiverMod.ZipArchive(zipOptions);
           let settled = false;
           const finish = (error) => {
             if (settled) return;
