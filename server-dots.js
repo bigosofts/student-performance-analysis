@@ -1,7 +1,7 @@
 const fs = require("fs");
 const path = require("path");
 const engine = require("./js/dots-engine");
-const QUESTION_CREDIT_REWARD = 5;
+const QUESTION_CREDIT_REWARD = 1;
 module.exports = function (io, uploadsDir) {
   const sessions = new Map(), sockets = new Map(), historyFile = path.join(uploadsDir, "dots-history.json");
   let activeSessionId = null;
@@ -44,9 +44,9 @@ module.exports = function (io, uploadsDir) {
     socket.on("dots:switch-turn", () => { const s = info(socket); if (s) { s.activeTeam = engine.TEAMS[(engine.TEAMS.indexOf(s.activeTeam) + 1) % engine.TEAMS.length]; save(s); } });
     socket.on("dots:update-settings", data => { const s = info(socket); if (!s) return; const fields = ["title", "sessionName", "className", "section", ...engine.TEAMS.flatMap(t => [`${t}Name`, `${t}Image`])]; for (const k of fields) if (data && data[k] !== undefined) s[k] = String(data[k]).slice(0, 200); save(s); });
     socket.on("dots:generate-board", data => { const s = info(socket); if (!s) return; if (data?.fresh) { s.scores = Object.fromEntries(engine.TEAMS.map(t => [t, 0])); s.boxes = {}; } s.edges = engine.generateBoard(); delete s.lastEdge; s.activeTeam = "blue"; save(s); });
-    socket.on("dots:save-session", data => { const s = info(socket); if (!s) return; if (data?.name) s.sessionName = String(data.name).slice(0, 100); saveHistory(s); save(s); });
+    socket.on("dots:save-session", data => { const s = info(socket); if (!s) return; if (data?.name) s.sessionName = String(data.name).slice(0, 100); engine.normalizeState(s); saveHistory(s); save(s); });
     socket.on("dots:list-sessions", cb => { try { const all = JSON.parse(fs.readFileSync(historyFile, "utf8")); cb?.(all.map(x => x.sessionName).filter(Boolean)); } catch (_) { cb?.([]); } });
-    socket.on("dots:restore-session", data => { const s = info(socket); if (!s) return; try { const all = JSON.parse(fs.readFileSync(historyFile, "utf8")); const found = all.find(x => x.sessionName === data?.name); if (found && engine.isValidState(found)) { const id = s.sessionId, code = s.code; Object.assign(s, found, { sessionId: id, code }); engine.normalizeState(s); save(s); } } catch (_) {} });
+    socket.on("dots:restore-session", (data, cb) => { const s = info(socket); if (!s) return cb?.({ success: false, error: "Join a session first." }); try { const all = JSON.parse(fs.readFileSync(historyFile, "utf8")); const found = all.find(x => x.sessionName === data?.name); if (found && engine.isValidState(found)) { const id = s.sessionId, code = s.code; Object.assign(s, found, { sessionId: id, code }); engine.normalizeState(s); save(s); return cb?.({ success: true }); } cb?.({ success: false, error: "Saved session not found." }); } catch (_) { cb?.({ success: false, error: "Could not read saved sessions." }); } });
     socket.on("dots:delete-session", data => { try { const all = JSON.parse(fs.readFileSync(historyFile, "utf8")).filter(x => x.sessionName !== data?.name); fs.writeFileSync(historyFile, JSON.stringify(all, null, 2)); io.to(room(sockets.get(socket.id))).emit("dots:sessions", all.map(x => x.sessionName)); } catch (_) {} });
     socket.on("dots:announce-winner", data => { const s = info(socket); if (!s) return; s.winner = engine.TEAMS.includes(data?.winner) ? data.winner : "draw"; s.className = String(data?.className || ""); s.section = String(data?.section || ""); const result = { winner: s.winner, className: s.className, section: s.section }; for (const t of engine.TEAMS) { result[`${t}Image`] = s[`${t}Image`]; result[`${t}Name`] = s[`${t}Name`]; } io.to(room(s.sessionId)).emit("dots:winner", result); save(s); });
     socket.on("dots:close-winner", () => { const s = info(socket); if (s) { s.winner = null; save(s); } });

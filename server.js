@@ -485,7 +485,7 @@ app.post("/upload/:tileId", upload.single("image"), (req, res) => {
 
   // Keep only the latest profile photo for each Dots & Boxes team.
   // The uploaded file is already safely stored before older matches are removed.
-  const dotsTeamMatch = /^dots-team-(blue|red|green|golden)$/.exec(tileId);
+  const dotsTeamMatch = /^dots-team-(blue|red)$/.exec(tileId);
   if (dotsTeamMatch) {
     const prefix = `tile-dots-team-${dotsTeamMatch[1]}-`;
     fs.readdir(uploadsDir, (err, files) => {

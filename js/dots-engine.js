@@ -1,8 +1,8 @@
 (function (root) {
   "use strict";
   const SIZE = 10, TOTAL = 220, TARGET = Math.round(TOTAL * 0.4);
-  const TEAMS = ["blue", "red", "green", "golden"];
-  const TEAM_NAMES = { blue: "Blue Team", red: "Red Team", green: "Green Team", golden: "Golden Team" };
+  const TEAMS = ["blue", "red"];
+  const TEAM_NAMES = { blue: "Blue Team", red: "Red Team" };
   const key = (e) => `${e.type}:${e.r}:${e.c}`;
   function edges() {
     const out = [];
@@ -33,14 +33,22 @@
   function normalizeState(s) {
     if (!s || typeof s !== "object") return s;
     for (const field of ["scores", "credits"]) {
-      s[field] ||= {};
+      const next = {};
+      const prev = s[field] || {};
       for (const team of TEAMS) {
-        s[field][team] = Number(s[field][team]) || 0;
-        if (field === "credits") s[field][team] = Math.max(0, Math.min(9999, s[field][team]));
+        next[team] = Number(prev[team]) || 0;
+        if (field === "credits") next[team] = Math.max(0, Math.min(9999, next[team]));
       }
+      s[field] = next;
     }
     for (const team of TEAMS) { s[`${team}Name`] ||= TEAM_NAMES[team]; s[`${team}Image`] ||= ""; }
+    for (const legacy of ["green", "golden"]) {
+      delete s[`${legacy}Name`];
+      delete s[`${legacy}Image`];
+    }
     if (!TEAMS.includes(s.activeTeam)) s.activeTeam = "blue";
+    if (s.winner && s.winner !== "draw" && !TEAMS.includes(s.winner)) s.winner = null;
+    if (s.question && s.question.targetTeam && !TEAMS.includes(s.question.targetTeam)) s.question.targetTeam = "blue";
     return s;
   }
   function createState() { return normalizeState({ title: "Dots & Boxes", edges: generateBoard(), boxes: {}, scores: {}, credits: {}, activeTeam: "blue", question: null, winner: null, className: "", section: "", sessionName: "Match 1", updatedAt: Date.now() }); }
