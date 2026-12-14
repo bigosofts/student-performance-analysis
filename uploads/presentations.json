@@ -11,17 +11,6 @@
     "converted": true
   },
   {
-    "filename": "pres-1779523450991-Agi_2nd_paper_chapter_02.pptx",
-    "originalname": "Agi 2nd paper chapter 02.pptx",
-    "subject": "Agriculture",
-    "chapter": "Chapter02",
-    "size": 4213990,
-    "uploadedAt": "23/05/2026",
-    "slideCount": 46,
-    "slideDirName": "slides-pres-1779523450991-Agi_2nd_paper_chapter_02",
-    "converted": true
-  },
-  {
     "filename": "pres-1779524059990-Agi_1st_paper_chapter_05.pptx",
     "originalname": "Agi 1st paper chapter 05.pptx",
     "subject": "Agriculture 1st",
@@ -52,17 +41,6 @@
     "uploadedAt": "23/05/2026",
     "slideCount": 95,
     "slideDirName": "slides-pres-1779525225823-Agi_2nd_paper_chapter_01",
-    "converted": true
-  },
-  {
-    "filename": "pres-1779525291370-Agi_2nd_paper_chapter_05.pptx",
-    "originalname": "Agi 2nd paper chapter 05.pptx",
-    "subject": "Agriculture 2nd",
-    "chapter": "Chapter 05",
-    "size": 13117868,
-    "uploadedAt": "23/05/2026",
-    "slideCount": 82,
-    "slideDirName": "slides-pres-1779525291370-Agi_2nd_paper_chapter_05",
     "converted": true
   },
   {
@@ -131,5 +109,27 @@
     "slideDirName": null,
     "converted": true,
     "type": "html"
+  },
+  {
+    "filename": "pres-1797212393218-Agi_2nd_paper_chapter_02-part1.pptx",
+    "originalname": "Agi 2nd paper chapter 02-part1.pptx",
+    "subject": "Agriculture 2nd",
+    "chapter": "Chapter2",
+    "size": 4466983,
+    "uploadedAt": "14/12/2026",
+    "slideCount": 58,
+    "slideDirName": "slides-pres-1797212393218-Agi_2nd_paper_chapter_02-part1",
+    "converted": true
+  },
+  {
+    "filename": "pres-1797212628052-Agi_2nd_paper_chapter_02-part2.pptx",
+    "originalname": "Agi 2nd paper chapter 02-part2.pptx",
+    "subject": "Agriculture 2nd",
+    "chapter": "Chapter02",
+    "size": 48801209,
+    "uploadedAt": "14/12/2026",
+    "slideCount": 31,
+    "slideDirName": "slides-pres-1797212628052-Agi_2nd_paper_chapter_02-part2",
+    "converted": true
   }
 ]
